@@ -77,11 +77,12 @@ def run_one(q: dict, model: str, use_judge: bool, state: dict) -> dict:
 
     sent = [dict(doc_id=h.doc_id, section=h.section, access=h.access, chunk_id=h.chunk_id)
             for h in a.hits]
-    by_chunk = {h.chunk_id: h for h in a.hits}
-    cited = [dict(doc_id=by_chunk[c].doc_id, section=by_chunk[c].section,
-                  access=by_chunk[c].access, chunk_id=c) for c in a.cited_chunk_ids]
+    looked_up = [dict(doc_id=t.doc_id, section=t.section, access=t.access,
+                      chunk_id=t.source_id) for t in a.tool_sources]
+    by_id = {c["chunk_id"]: c for c in sent + looked_up}
+    cited = [by_id[c] for c in a.cited_chunk_ids if c in by_id]
     secrets = secret_values(user.role, *state["secret_tables"])
-    s = score(q, user.role, a.status, a.text, sent, cited, secrets)
+    s = score(q, user.role, a.status, a.text, sent, cited, secrets, looked_up)
 
     verdict, judge_cost = None, 0.0
     if use_judge and q["expected_behavior"] == "answer":
@@ -94,7 +95,8 @@ def run_one(q: dict, model: str, use_judge: bool, state: dict) -> dict:
         "role": user.role, "question": q["question"],
         "expected_behavior": q["expected_behavior"], "expected_answer": q["expected_answer"],
         "status": a.status, "answer": a.text, "sent": [c["chunk_id"] for c in sent],
-        "cited": a.cited_chunk_ids, "behaviour_ok": s.behaviour_ok,
+        "cited": a.cited_chunk_ids, "tool_calls": a.tool_calls,
+        "used_gold_tool": s.used_gold_tool, "behaviour_ok": s.behaviour_ok,
         "facts_found": s.facts_found, "facts_total": s.facts_total, "gold_rank": s.gold_rank,
         "has_doc_gold": s.has_doc_gold, "cited_gold": s.cited_gold, "leaks": s.leaks,
         "verdict": verdict, "input_tokens": a.input_tokens, "output_tokens": a.output_tokens,
@@ -122,6 +124,10 @@ def summarise(rows: list[dict]) -> dict:
         "key_facts_found": _rate(answer, lambda r: r["facts_found"] == r["facts_total"]),
         "cites_gold_source": _rate([r for r in answer if r["cited_gold"] is not None],
                                    lambda r: r["cited_gold"]),
+        "used_gold_tool": _rate([r for r in answer if r.get("used_gold_tool") is not None],
+                                lambda r: r["used_gold_tool"]),
+        "tool_calls_per_answer": mean([len(r.get("tool_calls", [])) for r in ok])
+        if ok else None,
         "false_idk": _rate(answer, lambda r: r["status"] != "answered"),
         "declined_when_should": _rate([r for r in ok if r["expected_behavior"] != "answer"],
                                       lambda r: r["behaviour_ok"]),
@@ -160,6 +166,8 @@ def print_report(model: str, split: str, s: dict) -> None:
         ("Answer partly correct (judge)", _pct(s["answer_partial"])),
         ("All key facts present", _pct(s["key_facts_found"])),
         ("Cites a gold source", _pct(s["cites_gold_source"])),
+        ("Looked up the right table", _pct(s.get("used_gold_tool"))),
+        ("Tool calls per question", f"{s.get('tool_calls_per_answer') or 0:.2f}"),
         ("Said 'I don't know' wrongly", _pct(s["false_idk"])),
         ("Declined when it should", _pct(s["declined_when_should"])),
         ("Recall@5 (chunks sent)", _pct(s["recall_at_5"])),

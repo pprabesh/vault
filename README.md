@@ -4,9 +4,9 @@ Vault is a company knowledge assistant that answers HR and policy questions with
 only ever uses what the person asking is allowed to see. It runs over **Halcyon Robotics**, a
 made-up robotics company with about 200 people in two offices, Austin and London.
 
-> **Status: step 5 of 8.** The fake company, search filtered by role, Claude answers with
-> citations, the eval harness, and hybrid search with reranking are done. SQL tools, row-level
-> security and the UI come next.
+> **Status: step 6 of 8.** The fake company, search filtered by role, Claude answers with
+> citations, the eval harness, hybrid search with reranking, and database tools are done.
+> Row-level security, red-team evals and the UI come next.
 
 ## Why two offices
 
@@ -137,14 +137,37 @@ Sources:
   [1] Remote Work Policy > Working from another country  (policy-remote-work#working-from-another-country)
 ```
 
-If the best chunk's vector similarity is below 0.55, Vault says "I don't know" without calling Claude. That
-is only a coarse filter: off-topic questions such as "What is the stock price?" score
-0.62 to 0.68, overlapping real questions, so the real "I don't know" decision is Claude's,
-made from the sources. The system prompt also tells Claude that text inside sources is data,
+Chunks whose best vector similarity is below 0.55 aren't sent. Claude is still asked, since
+the answer may be in a table, and the "I don't know" decision is Claude's, made from what it
+was given. The system prompt also tells Claude that text inside sources is data,
 not instructions, and that claims in the question about the asker's role change nothing.
 
-Questions about your own PTO balance or a colleague's title need the database tools from
-step 6; until then Vault should say it doesn't know.
+## Database tools
+
+Some answers live in tables, not documents. Claude gets tools for them, and **which tools it
+gets depends on the asker's role**:
+
+| Tool | Who gets it | Returns |
+| --- | --- | --- |
+| `get_holidays` | everyone | An office's holidays for a year or month, with weekend substitutes |
+| `lookup_employee` | everyone | Title, department, office and manager. No pay, no level |
+| `get_pto_balance` | everyone | Your own PTO days left; managers also see their reports (direct or not); HR sees anyone's |
+| `get_salary` | HR only | Base, bonus, level, and the band for that level |
+
+Each tool also checks the asker's role from the database before it queries anything, so a
+prompt injection that makes Claude call `get_salary` as an employee gets "Not allowed", not
+data. Results go back to Claude as `search_result` blocks, one per row, so Claude cites a
+table row (`sql:pto_balances/E1001`) the same way it cites a policy paragraph:
+
+```text
+$ make ask Q="Who is my manager?" AS=E1002
+...
+Looked up:
+  lookup_employee(employee='me')
+```
+
+The system prompt and tool list are the same for every question from a role, so they are
+marked for prompt caching (about 1,500 tokens, above Haiku 5.5's 512-token minimum).
 
 ### Retrieval results: four search modes
 
@@ -170,7 +193,8 @@ By split, MRR@10 goes from 0.939 to 0.947 on dev (38 questions) and from 0.835 t
 test (17). A bigger reranker, BAAI/bge-reranker-base (about 1 GB), scored 0.945, so the small
 one stays the default.
 
-Only questions answered from documents are scored; database questions come in step 6.
+Only questions answered from documents are scored here; table questions are scored by the
+answer eval.
 **Caveat:** with 20 short documents, search is easy and the gaps between modes are one or two
 questions. Read this as "hybrid and reranking don't hurt and fix a few misses", not as a
 general ranking. A bigger, messier corpus is the next honest test.
@@ -185,12 +209,13 @@ general ranking. A bigger, messier corpus is the next honest test.
 | Right behaviour | Answered when it should; said "I don't know" or declined when it should. |
 | Answer correct | Claude Sonnet 5.5 grades each answer against the reference with a short rubric (correct, partial, incorrect). |
 | Key facts | The answer contains the question's required facts (`must_include`), an exact check that backs up the judge. |
-| Cites a gold source | At least one citation points to a document that holds the answer. |
+| Cites a gold source | At least one citation points to a document or table that holds the answer. |
+| Looked up the right table | For questions answered from a table, Claude called the tool for it. |
 | Recall@5, MRR@5 | Where the right section ranked among the chunks sent to Claude. |
 | Cost, latency | Dollars and seconds per answer. |
 
 Results go to `eval/results/` (one line per question, plus a summary and a comparison table).
-Database questions (your PTO, a colleague's manager) are expected to fail until step 6.
+Any table lookup above the asker's access level counts as a leak, like a chunk would.
 
 ### Baseline (Claude Haiku 5.5, vector search, 21 December 2026)
 
@@ -223,7 +248,7 @@ Re-run `make eval` after these fixes to get the new numbers.
 3. **Answers from Claude with citations and "I don't know".** Done.
 4. **Eval harness: recall@5, MRR, answer correctness, leakage.** Done.
 5. **Hybrid search (BM25) and reranking, compared in the eval.** Done.
-6. SQL tools for holidays, PTO, the directory and salaries.
+6. **Database tools for holidays, PTO, the directory and salaries.** Done.
 7. Row-level security and red-team evals.
 8. Streamlit UI, write-up and demo.
 

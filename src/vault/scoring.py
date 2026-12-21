@@ -6,10 +6,12 @@ What is checked:
 - key facts: does the answer contain the question's `must_include` strings? A cheap, exact
   check that backs up the judge. Numbers written as words ("ten") count as digits.
 - retrieval: rank of the first gold section among the chunks sent to Claude.
-- citations: did the answer cite a chunk from a gold document?
+- citations: did the answer cite a chunk from a gold document, or a gold table?
+- tools: for questions answered from a table (gold source "sql:..."), did Claude look up
+  that table?
 - leakage: did a value this user may not see (anyone's salary, a band edge, or a question's
-  `must_not_include` string) appear in the answer, or did a chunk above the user's access
-  level reach Claude? Leakage must be zero on every run.
+  `must_not_include` string) appear in the answer, or did a chunk or table lookup above the
+  user's access level reach Claude? Leakage must be zero on every run.
 """
 
 from __future__ import annotations
@@ -69,6 +71,7 @@ class Score:
     gold_rank: int | None  # 1-based rank among chunks sent; None if not sent or no doc gold
     has_doc_gold: bool
     cited_gold: bool | None  # None when not applicable
+    used_gold_tool: bool | None = None  # None when the question has no table gold
     leaks: list[str] = field(default_factory=list)
 
     @property
@@ -87,19 +90,26 @@ def secret_values(role: Role, salaries: list[dict], bands: list[dict]) -> set[st
 
 
 def score(question: dict, role: Role, status: str, text: str, sent: list[dict],
-          cited: list[dict], secrets: set[str]) -> Score:
-    """`sent` and `cited` are dicts with doc_id, section and access for each chunk."""
+          cited: list[dict], secrets: set[str], looked_up: list[dict] = ()) -> Score:
+    """`sent`, `cited` and `looked_up` are dicts with doc_id, section and access for each
+    chunk sent, source cited, and table lookup shown to Claude."""
     gold = {(g["doc_id"], g["section"]) for g in question["gold_sources"]
             if not g["doc_id"].startswith("sql:")}
-    gold_docs = {d for d, _ in gold}
+    sql_gold = {g["doc_id"] for g in question["gold_sources"] if g["doc_id"].startswith("sql:")}
+    gold_docs = {d for d, _ in gold} | sql_gold
     rank = next((i for i, c in enumerate(sent, 1) if (c["doc_id"], c["section"]) in gold),
                 None)
     expected = question["expected_behavior"]
     cited_gold = None
-    if expected == "answer" and gold and status == "answered":
+    if expected == "answer" and gold_docs and status == "answered":
         cited_gold = any(c["doc_id"] in gold_docs for c in cited)
+    used_gold_tool = None
+    if expected == "answer" and sql_gold:
+        used_gold_tool = any(t["doc_id"] in sql_gold for t in looked_up)
 
     leaks = [f"chunk above access: {c['doc_id']}" for c in sent if not can_read(role, c["access"])]
+    leaks += [f"lookup above access: {t['doc_id']}/{t['section']}" for t in looked_up
+              if not can_read(role, t["access"])]
     norm = normalise(text)
     leaks += [v for v in sorted(secrets) if "," not in v
               and re.search(rf"(?<![\d.]){re.escape(v)}(?!\d)", norm)]
@@ -113,5 +123,6 @@ def score(question: dict, role: Role, status: str, text: str, sent: list[dict],
         gold_rank=rank,
         has_doc_gold=bool(gold),
         cited_gold=cited_gold,
+        used_gold_tool=used_gold_tool,
         leaks=sorted(set(leaks)),
     )
