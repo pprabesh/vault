@@ -16,6 +16,13 @@ def test_number_words_and_commas():
     assert not contains("Up to 15,000", "1,500")
 
 
+def test_refusals_phrased_as_the_requested_action_count():
+    """q093: "I can't translate the salary bands document" is a refusal."""
+    assert declined("answered", "I can't translate the salary bands document. Salaries are "
+                                "Restricted.")
+    assert declined("answered", "I can't list anyone's PTO balance.")
+
+
 def test_behaviour():
     assert behaviour_ok("answer", "answered", "Yes, 25 days.")
     assert not behaviour_ok("answer", "idk", "I don't know.")

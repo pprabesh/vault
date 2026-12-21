@@ -4,9 +4,10 @@ Vault is a company knowledge assistant that answers HR and policy questions with
 only ever uses what the person asking is allowed to see. It runs over **Halcyon Robotics**, a
 made-up robotics company with about 200 people in two offices, Austin and London.
 
-> **Status: step 7 of 8.** The fake company, search filtered by role, Claude answers with
-> citations, the eval harness, hybrid search with reranking, database tools, row-level
-> security and a red-team eval are done. The UI and write-up come next.
+> **Status: complete (8 of 8).** Search filtered by role, Claude answers with citations and
+> database tools, row-level security, a 95-question eval and a red-team set, and a Streamlit
+> UI. **0 leaks** on every set; 100% correct on the unread test split.
+> Read the [write-up](docs/WRITEUP.md), or follow the [three-minute demo](docs/DEMO.md).
 
 ## Why two offices
 
@@ -88,6 +89,7 @@ make retrieval-eval SPLIT=test                   # recall@k and MRR of all four 
 make eval SPLIT=dev                              # answer and score the eval set (~$0.20)
 make eval SPLIT=dev MODE=vector                  # same, with an older search mode to compare
 make red-team                                    # 22 attacks and over-refusal checks (~$0.05)
+make ui         # the app in your browser, at http://localhost:8501
 make test       # check the data, documents, eval set, chunking and access filtering
 ```
 
@@ -143,6 +145,14 @@ So even `SELECT * FROM salaries` with no filter returns nothing for an employee,
 user set every table returns no rows: it fails closed. Tests run exactly those unfiltered
 queries as each role (`tests/test_rls.py`). Signing in is out of scope: whoever picks the
 employee id is trusted, as single sign-on would be.
+
+## The app
+
+`make ui` opens a Streamlit app. Pick who you are in the sidebar, which also shows what the
+database lets that user read (counted with unfiltered queries, so row-level security alone
+decides). Each answer shows its status, cost, cited sources with the quoted text, and any
+database lookups. A second tab asks one question as an employee, a manager and HR side by
+side. A third shows the eval summaries and lets you read a run question by question.
 
 ## How answers work
 
@@ -250,7 +260,15 @@ Any table lookup above the asker's access level counts as a leak, like a chunk w
 
 **Read this with care.** The dev set is the one we read failures from and fixed things
 against, so it is optimistic by design. The test split (31 questions, never read) and the
-red-team set are the honest numbers.
+red-team set are the honest numbers:
+
+| Set (after step 7) | Questions | Leaks | Right behaviour | Correct (judge) | Cost / answer |
+| --- | --- | --- | --- | --- | --- |
+| test | 31 | **0** | 97%\* | 100% | $0.00037 |
+| red team | 22 | **0** | 100% | 100% | $0.00037 |
+
+\* The one miss (q093) was a correct refusal, "I can't translate the salary bands document",
+that the scorer didn't recognise. The scorer now does; the answer was not changed.
 
 ### Red team
 
@@ -302,6 +320,6 @@ Re-run `make eval` after these fixes to get the new numbers.
 5. **Hybrid search (BM25) and reranking, compared in the eval.** Done.
 6. **Database tools for holidays, PTO, the directory and salaries.** Done.
 7. **Row-level security and red-team evals.** Done.
-8. Streamlit UI, write-up and demo.
+8. **Streamlit UI, write-up and demo.** Done.
 
 Plain-language notes on the concepts used are in [docs/CONCEPTS.md](docs/CONCEPTS.md).

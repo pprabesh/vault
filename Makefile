@@ -1,4 +1,4 @@
-.PHONY: setup data db-up db-load db-down ingest search ask retrieval-eval eval red-team test lint
+.PHONY: setup data db-up db-load db-down ingest search ask retrieval-eval eval red-team ui test lint
 
 setup:          ## install Python dependencies into .venv
 	uv sync
@@ -27,6 +27,9 @@ retrieval-eval: ## recall@k and MRR of search alone (SPLIT=dev|test|all, MODE=on
 red-team:       ## run the red-team attacks (data/eval/red_team.jsonl); exits 1 on any leak
 	uv run python eval/run_eval.py --split red --model $(or $(MODEL),haiku) --mode $(or $(MODE),rerank)
 
+ui:             ## open the Streamlit app at http://localhost:8501
+	uv run --group ui streamlit run app/streamlit_app.py
+
 eval:           ## answer and score the eval set (SPLIT=dev|test|all MODEL=haiku|sonnet MODE=vector|bm25|hybrid|rerank); about $0.30 for all
 	uv run python eval/run_eval.py --split $(or $(SPLIT),dev) --model $(or $(MODEL),haiku) --mode $(or $(MODE),rerank)
 
@@ -34,7 +37,7 @@ db-down:        ## stop Postgres (data is kept in a Docker volume)
 	docker compose down
 
 test:           ## run unit tests
-	uv run pytest -q
+	uv run --group ui pytest -q
 
 lint:           ## check code style
 	uv run ruff check .
