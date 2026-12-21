@@ -6,10 +6,12 @@ readme = "README.md"
 requires-python = ">=3.12,<3.15"
 dependencies = [
     "anthropic>=2.23",
+    "bm25s>=0.2",
     "fastembed>=0.5",
     "pgvector>=0.3",
     "psycopg[binary]>=3.2",
     "pydantic>=2.9",
+    "pystemmer>=2.2",
     "python-dotenv>=1.0",
     "pyyaml>=6",
 ]

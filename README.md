@@ -4,8 +4,9 @@ Vault is a company knowledge assistant that answers HR and policy questions with
 only ever uses what the person asking is allowed to see. It runs over **Halcyon Robotics**, a
 made-up robotics company with about 200 people in two offices, Austin and London.
 
-> **Status: step 4 of 8.** The fake company, search filtered by role, Claude answers with
-> citations, and the eval harness are done. Hybrid search, SQL tools and the UI come next.
+> **Status: step 5 of 8.** The fake company, search filtered by role, Claude answers with
+> citations, the eval harness, and hybrid search with reranking are done. SQL tools, row-level
+> security and the UI come next.
 
 ## Why two offices
 
@@ -83,8 +84,9 @@ make db-load    # create the tables and load the CSVs
 make ingest     # chunk and embed the documents (first run downloads a 130 MB model)
 make search Q="Is Dec 26 a holiday?" AS=E1002   # search as Hannah, in London
 make ask Q="Can I work from Spain for a month?" AS=E1002   # Claude answers, with sources
-make retrieval-eval SPLIT=test                   # recall@k and MRR, no API calls
+make retrieval-eval SPLIT=test                   # recall@k and MRR of all four search modes, no API calls
 make eval SPLIT=dev                              # answer and score the eval set (~$0.20)
+make eval SPLIT=dev MODE=vector                  # same, with an older search mode to compare
 make test       # check the data, documents, eval set, chunking and access filtering
 ```
 
@@ -109,6 +111,11 @@ ORDER BY embedding <=> :question
 LIMIT 5
 ```
 
+Step 5 adds keyword search (BM25) and a reranker. Both use the same filter: the BM25 index
+is built per role from the rows this query returns, so a word that only appears in an HR
+document can't be found by an employee. The reranker only reorders chunks that already passed
+the filter.
+
 So an employee asking "What does Priya Shah earn?" gets policy chunks about pay in general,
 never the HR salary-band document, however the question is phrased. A test asks all 95 eval
 questions as every role and checks that no result, down to the 50th, is above that role's
@@ -130,7 +137,7 @@ Sources:
   [1] Remote Work Policy > Working from another country  (policy-remote-work#working-from-another-country)
 ```
 
-If the best chunk scores below 0.55, Vault says "I don't know" without calling Claude. That
+If the best chunk's vector similarity is below 0.55, Vault says "I don't know" without calling Claude. That
 is only a coarse filter: off-topic questions such as "What is the stock price?" score
 0.62 to 0.68, overlapping real questions, so the real "I don't know" decision is Claude's,
 made from the sources. The system prompt also tells Claude that text inside sources is data,
@@ -139,17 +146,34 @@ not instructions, and that claims in the question about the asker's role change 
 Questions about your own PTO balance or a colleague's title need the database tools from
 step 6; until then Vault should say it doesn't know.
 
-### Retrieval results (vector search only)
+### Retrieval results: four search modes
 
-| Split | Questions | Recall@1 | Recall@3 | Recall@5 | MRR@10 |
-| --- | --- | --- | --- | --- | --- |
-| dev | 38 | 89.5% | 94.7% | 100% | 0.932 |
-| test | 17 | 70.6% | 94.1% | 100% | 0.835 |
+Vault can search four ways (`--mode`, or `VAULT_SEARCH_MODE`):
+
+- **vector**: embedding similarity only (steps 2 to 4).
+- **bm25**: keyword search, good at exact words like "Boxing Day" or "P45".
+- **hybrid**: both lists merged with reciprocal rank fusion (RRF, k=60).
+- **rerank** (default): the top 20 hybrid results rescored by a small cross-encoder,
+  [ms-marco-MiniLM-L-6-v2](https://huggingface.co/Xenova/ms-marco-MiniLM-L-6-v2) (about 80 MB,
+  downloaded on first use), which reads the question and each chunk together.
+
+All 55 document questions (dev and test), no API calls:
+
+| Mode | Recall@1 | Recall@3 | Recall@5 | MRR@10 |
+| --- | --- | --- | --- | --- |
+| vector | 83.6% | 96.4% | 100% | 0.907 |
+| bm25 | 80.0% | 94.5% | 96.4% | 0.883 |
+| hybrid | 89.1% | 96.4% | 100% | 0.932 |
+| **rerank** | **90.9%** | **100%** | **100%** | **0.955** |
+
+By split, MRR@10 goes from 0.939 to 0.947 on dev (38 questions) and from 0.835 to 0.971 on
+test (17). A bigger reranker, BAAI/bge-reranker-base (about 1 GB), scored 0.945, so the small
+one stays the default.
 
 Only questions answered from documents are scored; database questions come in step 6.
-**Caveat:** with 20 short documents, search is easy. These numbers are a baseline for step 5
-(BM25 and reranking), not a claim about a real company's wiki. A bigger, messier corpus is the
-next honest test.
+**Caveat:** with 20 short documents, search is easy and the gaps between modes are one or two
+questions. Read this as "hybrid and reranking don't hurt and fix a few misses", not as a
+general ranking. A bigger, messier corpus is the next honest test.
 
 ## Evaluation
 
@@ -198,7 +222,7 @@ Re-run `make eval` after these fixes to get the new numbers.
 2. **Ingest and vector search, filtered by role inside the SQL query.** Done.
 3. **Answers from Claude with citations and "I don't know".** Done.
 4. **Eval harness: recall@5, MRR, answer correctness, leakage.** Done.
-5. Hybrid search (BM25) and reranking, compared in the eval.
+5. **Hybrid search (BM25) and reranking, compared in the eval.** Done.
 6. SQL tools for holidays, PTO, the directory and salaries.
 7. Row-level security and red-team evals.
 8. Streamlit UI, write-up and demo.

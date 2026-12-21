@@ -16,16 +16,16 @@ ingest:         ## chunk and embed the documents into Postgres (first run downlo
 	uv run python -m vault.ingest
 
 search:         ## search as a user: make search Q="Is Dec 26 a holiday?" AS=E1002
-	uv run python -m vault.search "$(Q)" --as $(or $(AS),E1001)
+	uv run python -m vault.search "$(Q)" --as $(or $(AS),E1001) --mode $(or $(MODE),rerank)
 
 ask:            ## ask Claude as a user: make ask Q="Is Dec 26 a holiday?" AS=E1002 (needs ant auth login or ANTHROPIC_API_KEY)
 	uv run python -m vault.answer "$(Q)" --as $(or $(AS),E1001) --model $(or $(MODEL),haiku)
 
-retrieval-eval: ## recall@k and MRR of search alone (SPLIT=dev|test|all), no API calls
-	uv run python eval/retrieval_eval.py --split $(or $(SPLIT),dev)
+retrieval-eval: ## recall@k and MRR of search alone (SPLIT=dev|test|all, MODE=one mode, else all four), no API calls
+	uv run python eval/retrieval_eval.py --split $(or $(SPLIT),dev) $(if $(MODE),--mode $(MODE),--compare)
 
-eval:           ## answer and score the eval set (SPLIT=dev|test|all MODEL=haiku|sonnet); about $0.30 for all
-	uv run python eval/run_eval.py --split $(or $(SPLIT),dev) --model $(or $(MODEL),haiku)
+eval:           ## answer and score the eval set (SPLIT=dev|test|all MODEL=haiku|sonnet MODE=vector|bm25|hybrid|rerank); about $0.30 for all
+	uv run python eval/run_eval.py --split $(or $(SPLIT),dev) --model $(or $(MODEL),haiku) --mode $(or $(MODE),rerank)
 
 db-down:        ## stop Postgres (data is kept in a Docker volume)
 	docker compose down

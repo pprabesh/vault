@@ -17,6 +17,13 @@ from vault.judge import Verdict, build_judge_request
 EMBEDDER = HashEmbedder()
 
 
+@pytest.fixture(autouse=True)
+def fake_reranker(monkeypatch):
+    import vault.search as search_module
+    monkeypatch.setattr(search_module, "rerank_scores",
+                        lambda q, texts: [float(len(t)) for t in texts])
+
+
 @pytest.fixture(scope="module")
 def run_eval():
     spec = importlib.util.spec_from_file_location("run_eval", ROOT / "eval" / "run_eval.py")

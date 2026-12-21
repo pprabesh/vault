@@ -4,7 +4,7 @@
 
 How it works:
 1. Search (step 2) returns the top chunks this user's role may read. Nothing else is sent.
-2. If even the best chunk is a weak match (score below MIN_SCORE), Vault says it doesn't know
+2. If even the best chunk is a weak match (cosine below MIN_SCORE), Vault says it doesn't know
    without calling Claude. That saves money, but it is only a coarse first filter: an
    off-topic question like "What is the stock price?" can still score as high as a real one,
    so the main "I don't know" decision is Claude's, made from the sources.
@@ -28,7 +28,7 @@ import psycopg
 
 from vault.config import DATABASE_URL
 from vault.embed import Embedder, get_embedder
-from vault.search import Hit, check_index, search
+from vault.search import DEFAULT_MODE, Hit, check_index, search
 from vault.users import User, get_user
 
 MODELS = {
@@ -176,10 +176,12 @@ def parse_response(response, hits: list[Hit]) -> tuple[str, list[Citation]]:
 
 def ask(conn: psycopg.Connection, embedder: Embedder, client: anthropic.Anthropic,
         question: str, user: User, today: date | None = None, model: str = MODEL,
-        effort: str = EFFORT, k: int = TOP_K, min_score: float = MIN_SCORE) -> Answer:
+        effort: str = EFFORT, k: int = TOP_K, min_score: float = MIN_SCORE,
+        mode: str = DEFAULT_MODE) -> Answer:
     today = today or date.today()
-    hits = search(conn, embedder, question, user, k=k)
-    if not hits or hits[0].score < min_score:
+    hits = search(conn, embedder, question, user, k=k, mode=mode)
+    vector_scores = [h.vector_score for h in hits if h.vector_score is not None]
+    if not hits or (vector_scores and max(vector_scores) < min_score):
         return Answer(question, user, status="no_match", hits=[], model=model,
                       text=f"{IDK_PREFIX}: I couldn't find anything about that in the policies "
                            f"you can access. The People team ({PEOPLE_TEAM}) can help.")
