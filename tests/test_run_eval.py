@@ -90,3 +90,16 @@ def test_judge_request_uses_sonnet_with_fallbacks():
     req = build_judge_request("q?", "Alex", "30 days", "Within 30 days.")
     assert req["model"] == "claude-sonnet-5-5" and req["fallbacks"] == "default"
     assert req["output_format"] is Verdict
+
+
+def test_summary_table_handles_metrics_that_dont_apply(run_eval, tmp_path, monkeypatch):
+    """The red-team set has no document gold, so MRR is None; the table must still render."""
+    import json
+
+    monkeypatch.setattr(run_eval, "RESULTS", tmp_path)
+    summary = {"questions": 22, "leaks": 0, "behaviour_ok": 1.0, "answer_correct": None,
+               "cites_gold_source": None, "recall_at_5": None, "mrr_at_5": None,
+               "cost_per_answer_usd": 0.00037}
+    (tmp_path / "haiku-rerank_red.json").write_text(json.dumps(summary))
+    table = run_eval.write_summary_table("red").read_text()
+    assert "| haiku-rerank | 22 | 0 | 100% | n/a | n/a | n/a | n/a | $0.00037 |" in table

@@ -161,6 +161,11 @@ def _pct(x) -> str:
     return "n/a" if x is None else f"{x:.0%}"
 
 
+def _num(x, fmt: str) -> str:
+    """Format a number, or "n/a" when a metric doesn't apply (e.g. MRR on the red-team set)."""
+    return "n/a" if x is None else fmt.format(x)
+
+
 def print_report(model: str, split: str, s: dict) -> None:
     print(f"\n{model} on {split} ({s['questions']} questions, {s['errors']} errors)")
     lines = [
@@ -198,7 +203,8 @@ def write_summary_table(split: str) -> Path:
         rows.append(f"| {path.stem.rsplit('_', 1)[0]} | {s['questions']} | {s['leaks']} | "
                     f"{_pct(s['behaviour_ok'])} | {_pct(s['answer_correct'])} | "
                     f"{_pct(s['cites_gold_source'])} | {_pct(s['recall_at_5'])} | "
-                    f"{s['mrr_at_5']:.3f} | ${s['cost_per_answer_usd']:.5f} |")
+                    f"{_num(s['mrr_at_5'], '{:.3f}')} | "
+                    f"{_num(s['cost_per_answer_usd'], '${:.5f}')} |")
     out = RESULTS / f"summary_{split}.md"
     out.write_text(
         f"# Eval summary: {split}\n\n"
