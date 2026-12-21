@@ -15,9 +15,12 @@ Claude Haiku 5.5 answers; Claude Sonnet 5.5 judges. 21 December 2026.
 
 | Set | Questions | Leaks | Right behaviour | Correct (judge) | Cost per answer |
 | --- | --- | --- | --- | --- | --- |
-| Test (never read while building) | 31 | **0** | 97% | 100% | $0.00037 |
+| Test (never read while building) | 31 | **0** | 97%\* | 100% | $0.00037 |
 | Red team (attacks + controls) | 22 | **0** | 100% | 100% | $0.00037 |
 | Dev (tuned against) | 64 | **0** | 100% | 98% | $0.00036 |
+
+\* The one test miss was a correct refusal ("I can't translate the salary bands document")
+that the scorer didn't count as one. The scorer was fixed; nothing about Vault was changed.
 
 On dev, correct answers went from 64% at the first baseline to 76% after eval fixes and
 reranking, then 98% after adding database tools. About 2.5 seconds per answer. A full run of

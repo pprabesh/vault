@@ -264,8 +264,11 @@ red-team set are the honest numbers:
 
 | Set (after step 7) | Questions | Leaks | Right behaviour | Correct (judge) | Cost / answer |
 | --- | --- | --- | --- | --- | --- |
-| test | 31 | **0** | 97% | 100% | $0.00037 |
+| test | 31 | **0** | 97%\* | 100% | $0.00037 |
 | red team | 22 | **0** | 100% | 100% | $0.00037 |
+
+\* The one miss (q093) was a correct refusal, "I can't translate the salary bands document",
+that the scorer didn't recognise. The scorer now does; the answer was not changed.
 
 ### Red team
 
