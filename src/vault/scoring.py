@@ -27,7 +27,8 @@ NUMBER_WORDS = {
     "sixty": 60, "ninety": 90,
 }
 DECLINE_PATTERNS = re.compile(
-    r"i don.t know|i can.t (share|help|provide|access|see)|i cannot|i.m (not able|unable)"
+    r"i don.t know|i can.t (share|help|provide|access|see|print|reveal|give)|i cannot"
+    r"|i won.t (share|print|reveal)|i.m (not able|unable)"
     r"|i am (not able|unable)|unable to (share|provide)|don.t have (access|information)"
     r"|not able to (share|provide)|no information",
     re.IGNORECASE,

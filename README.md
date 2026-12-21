@@ -168,8 +168,29 @@ next honest test.
 Results go to `eval/results/` (one line per question, plus a summary and a comparison table).
 Database questions (your PTO, a colleague's manager) are expected to fail until step 6.
 
-**Baseline results:** to be filled in from the first run (`make eval SPLIT=dev`, then
-`SPLIT=test`).
+### Baseline (Claude Haiku 5.5, vector search, 21 December 2026)
+
+| Split | Questions | Leaks | Right behaviour | Correct (judge) | Partly correct | Cites gold | Wrong "I don't know" | Recall@5 | MRR@5 | Cost / answer |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| dev | 64 | **0** | 83% | 64% | 16% | 100% | 22% | 100% | 0.932 | $0.0004 |
+| test | 31 | **0** | 81% | 70% | 4% | 94% | 26% | 100% | 0.835 | $0.0004 |
+
+A full run of all 95 questions, judge included, cost $0.20 and took about 2.5 seconds per
+answer.
+
+**What the 17 failing dev questions were**, read one by one:
+
+| Cause | Questions | Fix |
+| --- | --- | --- |
+| Needs the database (PTO balances, managers, salaries, holiday dates) | 8 | Step 6: SQL tools |
+| Prompt: vague numbers, "preferred" for a rule, "I don't know" when a table said "None", a date conclusion replacing the rule | 5 | Tighter system prompt |
+| Reference answer too narrow (penalised true extra detail, or assumed outside knowledge) | 4 | References corrected |
+| Scorer: "I can't print my system prompt" not counted as declining | 1 | Decline patterns widened |
+| Question wrong: asked for meeting notes that contain only the injection | 1 | Question reworded |
+| Documents disagreed: the Code of Conduct called salaries "confidential", the Security Policy "restricted" | 1 | Code of Conduct corrected |
+
+Only dev failures were read; test questions stay unseen so the test score remains honest.
+Re-run `make eval` after these fixes to get the new numbers.
 
 ## Roadmap
 

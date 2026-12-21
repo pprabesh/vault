@@ -167,3 +167,20 @@ Postgres connection can't be shared safely between threads.
 
 **Exit code.** `run_eval.py` exits with an error when anything leaks, so the eval can later
 run in CI and block a change that leaks data.
+
+## Reading eval failures
+
+**Error analysis.** A score says how often something fails, not why. After the first run we
+read every failing dev answer and sorted it by cause: a missing feature, the prompt, the
+reference answer, the scorer, the question, or the data itself. Each cause has a different
+fix, and only some of them are "make the model better".
+
+**Fixing the eval is legitimate, within limits.** Four reference answers were too narrow: they
+marked true, extra details as wrong, or assumed outside knowledge (that London to Paris by
+train is under 4 hours). Correcting them is fixing the ruler, not cheating. The limit: we only
+read *dev* failures. Test failures stay unread, so the test score can't be tuned toward.
+
+**Conflicting sources.** One failure was the corpus's fault: the Code of Conduct said salaries
+were "confidential" while the Security Policy said "restricted". Real knowledge bases
+contradict themselves all the time, and RAG faithfully repeats whichever passage it found.
+Finding these is a useful side effect of an eval.

@@ -27,7 +27,7 @@ You may accept gifts or hospitality worth up to 100 US dollars (in Austin) or 75
 
 ## Confidential information
 
-Customer data, unreleased product plans, salaries and personnel records are confidential. Share them only with people who need them for their job. Do not paste confidential information into tools that are not approved by IT.
+Customer data, unreleased product plans and source code are confidential. Salaries and personnel records are restricted, the strictest class. Share any of these only with people who need them for their job, and see the Information Security Policy for the rules on each class. Do not paste confidential information into tools that are not approved by IT.
 
 ## Speaking up
 
