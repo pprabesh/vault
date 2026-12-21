@@ -23,7 +23,8 @@ from pgvector.psycopg import register_vector
 
 from vault.access import readable_levels
 from vault.bm25 import bm25_search
-from vault.config import DATABASE_URL
+from vault.config import APP_DATABASE_URL
+from vault.db import set_user
 from vault.embed import Embedder, get_embedder
 from vault.rerank import rerank_scores
 from vault.users import User, get_user
@@ -105,6 +106,7 @@ def search(conn: psycopg.Connection, embedder: Embedder, question: str, user: Us
            candidates: int = CANDIDATES) -> list[Hit]:
     if mode not in MODES:
         raise ValueError(f"mode must be one of {MODES}")
+    set_user(conn, user)  # row-level security filters for this user too (db/rls.sql)
     n = max(k, candidates)
     if mode == "vector":
         return vector_search(conn, embedder, question, user, k, include_superseded)
@@ -129,7 +131,7 @@ def main() -> None:
     args = parser.parse_args()
 
     embedder = get_embedder()
-    with psycopg.connect(DATABASE_URL) as conn:
+    with psycopg.connect(APP_DATABASE_URL) as conn:
         check_index(conn, embedder)
         user = get_user(conn, args.user)
         hits = search(conn, embedder, args.question, user, k=args.k, mode=args.mode)

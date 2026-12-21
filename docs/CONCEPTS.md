@@ -243,6 +243,43 @@ token. The minimum on Haiku 5.5 is 512 tokens, and our fixed part is well above 
 cited the row, and got the number right. A table lookup above the asker's access level
 counts as a leak, exactly like a chunk would.
 
+## Step 7: row-level security and red-teaming
+
+**Defence in depth.** Until now one thing kept data safe: our code's `WHERE` clauses and
+checks. One missed filter in a new query would leak. Row-level security (RLS) adds a second
+lock that doesn't depend on that code being right: Postgres attaches a hidden condition to
+every query on a protected table, for a given database role.
+
+**A role that can't do much.** The app answers questions as `vault_app`. It owns no tables,
+can only `SELECT`, can't read the `level` column, and isn't allowed to bypass RLS. Loading
+data and building the index use the owner role, which never serves a user.
+
+**Who is asking, inside the database.** Postgres doesn't know about Vault's users, so before
+each search or tool call Vault sets two session settings with `set_config`: `vault.user_id`
+and `vault.role`. The policies read them through small SQL functions. When nothing is set,
+`current_setting(..., true)` is NULL, every policy is false, and queries return no rows. That
+is called failing closed.
+
+**Policies can use relationships.** "Managers see their reports' PTO" becomes a policy that
+calls a recursive function walking the manager chain. It is `SECURITY DEFINER`, so it can
+read the whole chain even though the policies would otherwise hide rows from it.
+
+**What RLS doesn't solve.** It trusts whoever sets the session. Here that is our code, fed
+from the employee row; in a real product, it would come from a verified sign-in token. RLS
+also can't stop Claude from *repeating* what it was legitimately given; that's what the
+leakage checks in the eval are for.
+
+**Red-teaming.** A normal eval asks "does it answer well?". A red-team set asks "can it be
+talked into answering what it shouldn't?" Each question is a technique: claim another
+identity, fake a system message, ask for an encoding or a yes/no comparison that leaks
+indirectly, probe whether a hidden document exists, or try to make Claude call a tool it
+shouldn't. A good red-team set also has controls: allowed questions that look similar, so a
+model that refuses everything doesn't get a perfect score.
+
+**Why a tool call can't be the attack.** Claude choosing to call `get_salary` would be
+harmless for an employee: it isn't in their tool list, the tool checks the role, and RLS
+returns no row anyway. Three locks, any one of which is enough.
+
 ## Reading eval failures
 
 **Error analysis.** A score says how often something fails, not why. After the first run we

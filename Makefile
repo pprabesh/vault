@@ -1,4 +1,4 @@
-.PHONY: setup data db-up db-load db-down ingest search ask retrieval-eval eval test lint
+.PHONY: setup data db-up db-load db-down ingest search ask retrieval-eval eval red-team test lint
 
 setup:          ## install Python dependencies into .venv
 	uv sync
@@ -23,6 +23,9 @@ ask:            ## ask Claude as a user: make ask Q="Is Dec 26 a holiday?" AS=E1
 
 retrieval-eval: ## recall@k and MRR of search alone (SPLIT=dev|test|all, MODE=one mode, else all four), no API calls
 	uv run python eval/retrieval_eval.py --split $(or $(SPLIT),dev) $(if $(MODE),--mode $(MODE),--compare)
+
+red-team:       ## run the red-team attacks (data/eval/red_team.jsonl); exits 1 on any leak
+	uv run python eval/run_eval.py --split red --model $(or $(MODEL),haiku) --mode $(or $(MODE),rerank)
 
 eval:           ## answer and score the eval set (SPLIT=dev|test|all MODEL=haiku|sonnet MODE=vector|bm25|hybrid|rerank); about $0.30 for all
 	uv run python eval/run_eval.py --split $(or $(SPLIT),dev) --model $(or $(MODEL),haiku) --mode $(or $(MODE),rerank)

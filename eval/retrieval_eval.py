@@ -19,7 +19,7 @@ import json
 
 import psycopg
 
-from vault.config import DATABASE_URL, EVAL_DIR
+from vault.config import APP_DATABASE_URL, EVAL_DIR
 from vault.embed import get_embedder
 from vault.search import DEFAULT_MODE, MODES, check_index, search
 from vault.users import get_user
@@ -48,7 +48,7 @@ def main() -> None:
     embedder = get_embedder()
     modes = MODES if args.compare else (args.mode,)
     results = {}
-    with psycopg.connect(DATABASE_URL) as conn:
+    with psycopg.connect(APP_DATABASE_URL) as conn:
         check_index(conn, embedder)
         for mode in modes:
             ranks = []
