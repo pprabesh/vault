@@ -1,0 +1,5 @@
+[browser]
+gatherUsageStats = false  # no telemetry from a demo of HR data
+
+[client]
+toolbarMode = "minimal"
