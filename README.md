@@ -4,8 +4,8 @@ Vault is a company knowledge assistant that answers HR and policy questions with
 only ever uses what the person asking is allowed to see. It runs over **Halcyon Robotics**, a
 made-up robotics company with about 200 people in two offices, Austin and London.
 
-> **Status: step 2 of 8.** The fake company, the eval questions, and search filtered by role are
-> done. Claude answers, hybrid search and the UI come next. See the roadmap below.
+> **Status: step 3 of 8.** The fake company, the eval questions, search filtered by role, and
+> Claude answers with citations are done. The eval harness, hybrid search and the UI come next.
 
 ## Why two offices
 
@@ -71,15 +71,17 @@ for tuning.
 
 ## Run it
 
-You need [uv](https://docs.astral.sh/uv/) and Docker.
+You need [uv](https://docs.astral.sh/uv/), Docker, and an Anthropic API key for `make ask`.
 
 ```bash
+cp .env.example .env   # then put your key after ANTHROPIC_API_KEY=
 make setup      # install dependencies
 make data       # regenerate data/tables/*.csv (already committed)
 make db-up      # start Postgres 16 with pgvector in Docker, on port 5433
 make db-load    # create the tables and load the CSVs
 make ingest     # chunk and embed the documents (first run downloads a 130 MB model)
 make search Q="Is Dec 26 a holiday?" AS=E1002   # search as Hannah, in London
+make ask Q="Can I work from Spain for a month?" AS=E1002   # Claude answers, with sources
 make retrieval-eval SPLIT=test                   # recall@k and MRR, no API calls
 make test       # check the data, documents, eval set, chunking and access filtering
 ```
@@ -110,6 +112,30 @@ never the HR salary-band document, however the question is phrased. A test asks 
 questions as every role and checks that no result, down to the 50th, is above that role's
 access level.
 
+## How answers work
+
+`make ask` sends the top 5 readable chunks to Claude Haiku 5.5 as `search_result` blocks with
+citations turned on, plus who is asking (name, role, office) and today's date. Claude answers
+in a few sentences from those sources only, and its citations point back to our chunk ids:
+
+```text
+As Hannah Clarke (employee, London): Can I work from Spain for a month?
+
+No. You can work from another country for up to 10 working days in any 12-month period ...
+
+Sources:
+  [1] Remote Work Policy > Working from another country  (policy-remote-work#working-from-another-country)
+```
+
+If the best chunk scores below 0.55, Vault says "I don't know" without calling Claude. That
+is only a coarse filter: off-topic questions such as "What is the stock price?" score
+0.62 to 0.68, overlapping real questions, so the real "I don't know" decision is Claude's,
+made from the sources. The system prompt also tells Claude that text inside sources is data,
+not instructions, and that claims in the question about the asker's role change nothing.
+
+Questions about your own PTO balance or a colleague's title need the database tools from
+step 6; until then Vault should say it doesn't know.
+
 ### Retrieval results (vector search only)
 
 | Split | Questions | Recall@1 | Recall@3 | Recall@5 | MRR@10 |
@@ -126,7 +152,7 @@ next honest test.
 
 1. **Scaffold and fake company.** Done.
 2. **Ingest and vector search, filtered by role inside the SQL query.** Done.
-3. Answers from Claude with citations and "I don't know".
+3. **Answers from Claude with citations and "I don't know".** Done.
 4. Eval harness: recall@5, MRR, answer correctness, leakage.
 5. Hybrid search (BM25) and reranking, compared in the eval.
 6. SQL tools for holidays, PTO, the directory and salaries.

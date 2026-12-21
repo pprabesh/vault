@@ -97,3 +97,38 @@ answer first, not just somewhere in the list.
 **A test-only embedder.** `HashEmbedder` turns words into vector positions with a hash. It
 understands nothing, but it is instant and needs no download, so the access-control tests can
 run anywhere. Eval numbers always use the real model.
+
+## Step 3: answers with citations
+
+**Search result blocks.** A Claude API content block made for RAG: `{"type": "search_result",
+"source": ..., "title": ..., "content": [text blocks], "citations": {"enabled": true}}`. We put
+one per chunk in the user message, with `source` set to `vault://<chunk_id>`.
+
+**Citations.** With citations enabled, Claude's reply comes back as several text blocks, and
+the ones that use a source carry a `citations` list: which search result, which text blocks
+inside it, and the exact `cited_text`. We map `source` back to our chunk id, so every claim in
+an answer links to the paragraph it came from. We split each chunk into paragraphs so a
+citation points at one paragraph, not a whole section.
+
+**Grounding.** Telling the model to answer only from the provided sources, and to say "I don't
+know" otherwise. Citations make grounding checkable: an answer with no citations is suspect.
+
+**Relevance threshold.** A minimum similarity score below which we don't call Claude at all.
+It saves money on nonsense, but similarity scores don't separate "unanswerable" from
+"answerable" cleanly, so it is set low (0.55) and Claude makes the real call.
+
+**Who is asking, in the message.** The asker's name, role, office and today's date are added
+to the question. Office picks the right policy version; the date makes "next bank holiday"
+answerable. These come from the database, not from the user's typing.
+
+**Effort.** Haiku 5.5 thinks before answering by default; `effort: "low"` keeps that short,
+which suits a short answer from a few passages. Thinking tokens are billed as output tokens.
+
+**Prompt caching (not yet).** Caching needs a prefix of at least a few thousand tokens. Our
+system prompt is about 400 tokens, so caching would do nothing yet; it becomes worthwhile in
+step 6, when tool definitions join the fixed part of the request.
+
+**Fake client in tests.** The tests replace the Anthropic client with a small fake that
+records requests and returns canned replies. That checks what we *send* (only readable
+chunks, the right role) and how we *read* replies, with no key and no cost. Whether Claude's
+answers are right is the eval's job (step 4).
