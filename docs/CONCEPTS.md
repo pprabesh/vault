@@ -168,6 +168,45 @@ Postgres connection can't be shared safely between threads.
 **Exit code.** `run_eval.py` exits with an error when anything leaks, so the eval can later
 run in CI and block a change that leaks data.
 
+## Step 5: hybrid search and reranking
+
+**Why vector search misses things.** An embedding captures meaning, which is great for
+"Can I work from Spain?" matching "Working from another country". It is weaker on exact,
+rare words: a form name like "P45", a date like "Boxing Day", or an internal term. Two
+passages can mean nearly the same thing to the embedding while only one has the word you typed.
+
+**BM25.** The classic keyword score behind most search engines. A chunk scores higher when it
+contains the question's words, more so when those words are rare across the corpus, and with
+diminishing returns for repeating a word. Words are stemmed first ("holidays" → "holiday").
+Vault builds one small BM25 index per role, from exactly the rows that role's SQL filter
+returns, so keyword search can't see anything vector search couldn't.
+
+**Reciprocal rank fusion (RRF).** BM25 scores and cosine similarities are on different scales,
+so you can't just add them. RRF ignores the scores and uses ranks: each chunk gets
+`1 / (60 + rank)` from each list it appears in, and those are summed. A chunk ranked well by
+both methods beats one ranked first by only one. The 60 is the conventional constant that keeps
+the top rank from dominating.
+
+**Cross-encoder reranking.** The embedding model reads the question and each chunk
+separately, then compares two vectors (a "bi-encoder"); that is fast enough to score every
+chunk. A cross-encoder reads the question and one chunk together and outputs one relevance
+score, which is more accurate but too slow to run on everything. So we use both: hybrid
+search picks 20 candidates cheaply, and the cross-encoder reorders only those 20.
+
+**Why rerank is the default.** On all 55 document questions it had the best Recall@1 (90.9%)
+and MRR@10 (0.955), and it put the right section in the top 3 every time. A model ten times
+bigger did slightly worse, so the small one stays. The honest caveat: with 20 documents the
+differences are one or two questions, which is within noise. The comparison is set up so it
+can be rerun on a bigger corpus, where it would mean more.
+
+**The "I don't know" threshold after fusion.** RRF and reranker scores aren't on the cosine
+scale, so the 0.55 cut-off from step 3 is applied to the best *vector* similarity among the
+results, whatever mode ranked them.
+
+**Measuring the change end to end.** Better retrieval only matters if answers improve, so
+`make eval MODE=...` runs the full answer eval in any mode and saves it under its own name
+(`haiku-rerank_dev.json`), so runs can be compared in `summary_dev.md`.
+
 ## Reading eval failures
 
 **Error analysis.** A score says how often something fails, not why. After the first run we

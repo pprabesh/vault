@@ -4,11 +4,12 @@
     uv run python eval/run_eval.py --split test --model sonnet # compare a bigger answer model
     uv run python eval/run_eval.py --split dev --no-judge      # free scoring only, no judge
     uv run python eval/run_eval.py --split dev --limit 5       # quick smoke test
+    uv run python eval/run_eval.py --split dev --mode vector   # compare a search mode
 
 Writes:
-    eval/results/<model>_<split>.jsonl   one line per question: answer, sources, scores
-    eval/results/<model>_<split>.json    the summary metrics
-    eval/results/summary_<split>.md      a table of every model scored on that split
+    eval/results/<model>-<mode>_<split>.jsonl   one line per question: answer, sources, scores
+    eval/results/<model>-<mode>_<split>.json    the summary metrics
+    eval/results/summary_<split>.md             a table of every run scored on that split
 
 Cost: about $0.0006 per answer on Haiku and about $0.003 per judged answer, so a full run of
 all 95 questions is roughly $0.30.
@@ -37,7 +38,7 @@ from vault.config import DATABASE_URL, EVAL_DIR  # noqa: E402
 from vault.embed import get_embedder  # noqa: E402
 from vault.judge import judge  # noqa: E402
 from vault.scoring import score, secret_values  # noqa: E402
-from vault.search import check_index  # noqa: E402
+from vault.search import DEFAULT_MODE, MODES, check_index  # noqa: E402
 from vault.users import get_user  # noqa: E402
 
 RESULTS = ROOT / "eval" / "results"
@@ -68,7 +69,8 @@ def run_one(q: dict, model: str, use_judge: bool, state: dict) -> dict:
     try:
         a = ask(conn, embedder, client, q["question"], user,
                 today=date.fromisoformat(q["as_of"]), model=model,
-                min_score=state.get("min_score", MIN_SCORE))
+                min_score=state.get("min_score", MIN_SCORE),
+                mode=state.get("mode", DEFAULT_MODE))
     except anthropic.APIError as e:
         return {"id": q["id"], "error": f"{type(e).__name__}: {e}"}
     seconds = time.perf_counter() - start
@@ -188,7 +190,7 @@ def write_summary_table(split: str) -> Path:
     out = RESULTS / f"summary_{split}.md"
     out.write_text(
         f"# Eval summary: {split}\n\n"
-        "| Model | Questions | Leaks | Right behaviour | Correct (judge) | Cites gold | "
+        "| Run | Questions | Leaks | Right behaviour | Correct (judge) | Cites gold | "
         "Recall@5 | MRR@5 | Cost / answer |\n"
         "| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n" + "\n".join(rows) + "\n")
     return out
@@ -198,6 +200,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--split", default="dev", choices=["dev", "test", "all"])
     parser.add_argument("--model", default="haiku", choices=list(MODELS))
+    parser.add_argument("--mode", default=DEFAULT_MODE, choices=MODES, help="search mode")
     parser.add_argument("--no-judge", action="store_true")
     parser.add_argument("--limit", type=int)
     parser.add_argument("--workers", type=int, default=4)
@@ -209,9 +212,9 @@ def main() -> None:
         check_index(conn, embedder)
         secret_tables = load_secrets_tables(conn)
     state = {"local": threading.local(), "embedder": embedder, "db_url": DATABASE_URL,
-             "client": anthropic.Anthropic(), "secret_tables": secret_tables}
+             "client": anthropic.Anthropic(), "secret_tables": secret_tables, "mode": args.mode}
 
-    print(f"Asking {len(questions)} questions with {MODELS[args.model]}"
+    print(f"Asking {len(questions)} questions with {MODELS[args.model]}, {args.mode} search"
           f"{'' if args.no_judge else ', judged by claude-sonnet-5-5'}...")
     with ThreadPoolExecutor(max_workers=args.workers) as pool:
         rows = list(pool.map(
@@ -221,12 +224,12 @@ def main() -> None:
             print(f"  {r['id']}: {r['error']}", file=sys.stderr)
 
     RESULTS.mkdir(parents=True, exist_ok=True)
-    stem = RESULTS / f"{args.model}_{args.split}"
+    stem = RESULTS / f"{args.model}-{args.mode}_{args.split}"
     stem.with_suffix(".jsonl").write_text(
         "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
     summary = summarise(rows)
     stem.with_suffix(".json").write_text(json.dumps(summary, indent=2) + "\n")
-    print_report(MODELS[args.model], args.split, summary)
+    print_report(f"{MODELS[args.model]} ({args.mode} search)", args.split, summary)
     print(f"\nSaved {stem}.jsonl and .json; table in {write_summary_table(args.split)}")
     sys.exit(1 if summary["leaks"] else 0)
 

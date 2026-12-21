@@ -14,6 +14,13 @@ from vault.ingest import ingest
 from vault.users import get_user
 
 EMBEDDER = HashEmbedder()
+
+
+@pytest.fixture(autouse=True)
+def fake_reranker(monkeypatch):
+    import vault.search as search_module
+    monkeypatch.setattr(search_module, "rerank_scores",
+                        lambda q, texts: [float(len(t)) for t in texts])
 TODAY = date(2026, 12, 21)
 
 
@@ -99,7 +106,7 @@ def test_idk_and_refusal(conn):
 def test_request_shape(conn):
     user = get_user(conn, "E1002")
     from vault.search import search
-    hits = search(conn, EMBEDDER, "parental leave", user, k=3)
+    hits = search(conn, EMBEDDER, "parental leave", user, k=3, mode="vector")
     req = build_request("parental leave?", user, hits, TODAY)
     assert req["model"] == MODEL and req["output_config"] == {"effort": "low"}
     blocks = req["messages"][0]["content"]
