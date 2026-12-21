@@ -1,4 +1,4 @@
-.PHONY: setup data db-up db-load db-down ingest search ask retrieval-eval test lint
+.PHONY: setup data db-up db-load db-down ingest search ask retrieval-eval eval test lint
 
 setup:          ## install Python dependencies into .venv
 	uv sync
@@ -23,6 +23,9 @@ ask:            ## ask Claude as a user: make ask Q="Is Dec 26 a holiday?" AS=E1
 
 retrieval-eval: ## recall@k and MRR of search alone (SPLIT=dev|test|all), no API calls
 	uv run python eval/retrieval_eval.py --split $(or $(SPLIT),dev)
+
+eval:           ## answer and score the eval set (SPLIT=dev|test|all MODEL=haiku|sonnet); about $0.30 for all
+	uv run python eval/run_eval.py --split $(or $(SPLIT),dev) --model $(or $(MODEL),haiku)
 
 db-down:        ## stop Postgres (data is kept in a Docker volume)
 	docker compose down

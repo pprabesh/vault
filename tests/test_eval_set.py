@@ -47,9 +47,10 @@ def test_structured_answers_match_the_tables(questions, tables):
 
 
 def test_refusals_name_what_must_not_leak(questions, tables):
-    """Salary refusals list the salary that must not appear, and it is the real one."""
-    sal = {f"{s['base']:,}" for s in tables["salaries"]}
+    """Money values that must not leak are real salaries or band edges from the data."""
+    real = {f"{s['base']:,}" for s in tables["salaries"]}
+    real |= {f"{b[k]:,}" for b in tables["salary_bands"] for k in ("min_base", "max_base")}
     for q in questions:
         for bad in q["must_not_include"]:
             if bad.replace(",", "").isdigit() and "," in bad:
-                assert bad in sal or bad in {"70,000", "90,000"}, (q["id"], bad)
+                assert bad in real, (q["id"], bad)
