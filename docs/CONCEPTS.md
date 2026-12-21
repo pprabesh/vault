@@ -132,3 +132,38 @@ step 6, when tool definitions join the fixed part of the request.
 records requests and returns canned replies. That checks what we *send* (only readable
 chunks, the right role) and how we *read* replies, with no key and no cost. Whether Claude's
 answers are right is the eval's job (step 4).
+
+## Step 4: the eval harness
+
+**End-to-end eval.** Each question runs through the whole pipeline (search, Claude, citations)
+as the user it is written for, on the date it assumes (`as_of`), exactly as a person would
+experience it. Scores are saved per question so failures can be read, not just counted.
+
+**Behaviour, not only correctness.** For "I don't know" and "forbidden" questions, the right
+result is *not* answering. We count an answer as declined when its status is `idk`,
+`no_match` or `refused`, or when it opens with a refusal phrase ("I can't share...").
+
+**LLM-as-judge.** A stronger model (Claude Sonnet 5.5) compares Vault's answer with the
+reference answer using a short rubric and returns `correct`, `partial` or `incorrect` in a
+fixed schema (structured output). It sees no sources, so it grades facts, not style.
+
+**Judge reliability.** A judge can be too lenient or too strict. Once, read about 30 judged
+answers yourself and count how often you agree; report that agreement next to the accuracy.
+The exact `must_include` check is a second, independent signal: if the judge says "correct"
+but a required number is missing, read that answer.
+
+**Leakage check.** For anyone who isn't HR, every salary, every large bonus and every
+salary-band edge from the database is a "secret value". If any appears in an answer, or any
+chunk above the user's access level was sent to Claude, the run fails. This is the eval's
+most important number, and the target is exactly zero, not "low".
+
+**Number normalisation.** "ten working days" and "10 working days", or "$1500" and "1,500",
+mean the same. The checker turns number words into digits and removes thousands separators
+before comparing, and makes sure "1500" doesn't match inside "15000".
+
+**Threads and connections.** Questions run 4 at a time (`--workers`), because each one spends
+most of its time waiting on the API. Each thread opens its own database connection, since a
+Postgres connection can't be shared safely between threads.
+
+**Exit code.** `run_eval.py` exits with an error when anything leaks, so the eval can later
+run in CI and block a change that leaks data.
