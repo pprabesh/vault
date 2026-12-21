@@ -1,0 +1,41 @@
+[project]
+name = "vault"
+version = "0.1.0"
+description = "Vault: a permission-aware company knowledge assistant with Claude (RAG + RBAC + evals)"
+readme = "README.md"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    "anthropic>=2.23",
+    "psycopg[binary]>=3.2",
+    "python-dotenv>=1.0",
+    "pyyaml>=6",
+]
+
+[dependency-groups]
+data = [
+    "faker>=30",
+]
+dev = [
+    "pytest>=8",
+    "ruff>=0.8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vault"]
+
+[tool.uv]
+default-groups = ["data", "dev"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,35 @@
+office,date,name,note
+london,2026-01-01,New Year's Day,
+london,2026-04-03,Good Friday,
+london,2026-04-06,Easter Monday,
+london,2026-05-04,Early May bank holiday,
+london,2026-05-25,Spring bank holiday,
+london,2026-08-31,Summer bank holiday,
+london,2026-12-25,Christmas Day,
+london,2026-12-28,Boxing Day (substitute day),"Boxing Day, 26 December 2026, is a Saturday, so the bank holiday moves to Monday 28 December."
+london,2027-01-01,New Year's Day,
+london,2027-03-26,Good Friday,
+london,2027-03-29,Easter Monday,
+london,2027-05-03,Early May bank holiday,
+london,2027-05-31,Spring bank holiday,
+london,2027-08-30,Summer bank holiday,
+london,2027-12-27,Christmas Day (substitute day),"Christmas Day, 25 December 2027, is a Saturday."
+london,2027-12-28,Boxing Day (substitute day),"Boxing Day, 26 December 2027, is a Sunday."
+austin,2026-01-01,New Year's Day,
+austin,2026-01-19,Martin Luther King Jr. Day,
+austin,2026-05-25,Memorial Day,
+austin,2026-07-03,Independence Day (observed),"Independence Day, 4 July 2026, is a Saturday."
+austin,2026-09-07,Labor Day,
+austin,2026-11-26,Thanksgiving Day,
+austin,2026-11-27,Day after Thanksgiving,
+austin,2026-12-24,Christmas Eve,
+austin,2026-12-25,Christmas Day,
+austin,2027-01-01,New Year's Day,
+austin,2027-01-18,Martin Luther King Jr. Day,
+austin,2027-05-31,Memorial Day,
+austin,2027-07-05,Independence Day (observed),"Independence Day, 4 July 2027, is a Sunday."
+austin,2027-09-06,Labor Day,
+austin,2027-11-25,Thanksgiving Day,
+austin,2027-11-26,Day after Thanksgiving,
+austin,2027-12-23,Christmas Eve (observed),"Christmas Day, 25 December 2027, is a Saturday, so both days move one day earlier."
+austin,2027-12-24,Christmas Day (observed),"Christmas Day, 25 December 2027, is a Saturday."
