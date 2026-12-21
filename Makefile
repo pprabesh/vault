@@ -1,4 +1,4 @@
-.PHONY: setup data db-up db-load db-down test lint
+.PHONY: setup data db-up db-load db-down ingest search retrieval-eval test lint
 
 setup:          ## install Python dependencies into .venv
 	uv sync
@@ -11,6 +11,15 @@ db-up:          ## start Postgres with pgvector in Docker
 
 db-load:        ## create the schema and load the tables into Postgres
 	uv run python -m vault.load_db
+
+ingest:         ## chunk and embed the documents into Postgres (first run downloads the model)
+	uv run python -m vault.ingest
+
+search:         ## search as a user: make search Q="Is Dec 26 a holiday?" AS=E1002
+	uv run python -m vault.search "$(Q)" --as $(or $(AS),E1001)
+
+retrieval-eval: ## recall@k and MRR of search alone (SPLIT=dev|test|all), no API calls
+	uv run python eval/retrieval_eval.py --split $(or $(SPLIT),dev)
 
 db-down:        ## stop Postgres (data is kept in a Docker volume)
 	docker compose down

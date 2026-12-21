@@ -4,8 +4,8 @@ Vault is a company knowledge assistant that answers HR and policy questions with
 only ever uses what the person asking is allowed to see. It runs over **Halcyon Robotics**, a
 made-up robotics company with about 200 people in two offices, Austin and London.
 
-> **Status: step 1 of 8.** The fake company (documents, HR tables, demo users) and the first
-> eval questions are done. Retrieval, Claude answers and the UI come next. See the roadmap below.
+> **Status: step 2 of 8.** The fake company, the eval questions, and search filtered by role are
+> done. Claude answers, hybrid search and the UI come next. See the roadmap below.
 
 ## Why two offices
 
@@ -78,16 +78,54 @@ make setup      # install dependencies
 make data       # regenerate data/tables/*.csv (already committed)
 make db-up      # start Postgres 16 with pgvector in Docker, on port 5433
 make db-load    # create the tables and load the CSVs
-make test       # check the data, the documents and the eval set
+make ingest     # chunk and embed the documents (first run downloads a 130 MB model)
+make search Q="Is Dec 26 a holiday?" AS=E1002   # search as Hannah, in London
+make retrieval-eval SPLIT=test                   # recall@k and MRR, no API calls
+make test       # check the data, documents, eval set, chunking and access filtering
 ```
 
 To use a Postgres you already run, set `DATABASE_URL` in `.env` (see `.env.example`). It needs
 the `vector` extension available.
 
+## How search respects access
+
+Documents are split at their `##` headings into 107 chunks. Each chunk keeps its document's
+access level, and is embedded locally with
+[BAAI/bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5) through fastembed
+(ONNX, no GPU or PyTorch needed). Chunks and their vectors live in Postgres with pgvector.
+
+The search query filters by role in its `WHERE` clause:
+
+```sql
+SELECT chunk_id, title, section, text, 1 - (embedding <=> :question) AS score
+FROM chunks
+WHERE access = ANY(:levels_this_role_may_read)   -- employee: {everyone}
+  AND status = 'current'                         -- skip superseded policies
+ORDER BY embedding <=> :question
+LIMIT 5
+```
+
+So an employee asking "What does Priya Shah earn?" gets policy chunks about pay in general,
+never the HR salary-band document, however the question is phrased. A test asks all 47 eval
+questions as every role and checks that no result, down to the 50th, is above that role's
+access level.
+
+### Retrieval results (vector search only)
+
+| Split | Questions | Recall@1 | Recall@3 | Recall@5 | MRR@10 |
+| --- | --- | --- | --- | --- | --- |
+| dev | 18 | 88.9% | 88.9% | 100% | 0.911 |
+| test | 7 | 71.4% | 85.7% | 100% | 0.814 |
+
+Only questions answered from documents are scored; database questions come in step 6.
+**Caveat:** with 20 short documents, search is easy. These numbers are a baseline for step 5
+(BM25 and reranking), not a claim about a real company's wiki. A bigger, messier corpus is the
+next honest test.
+
 ## Roadmap
 
 1. **Scaffold and fake company.** Done.
-2. Ingest and vector search, filtered by role inside the SQL query.
+2. **Ingest and vector search, filtered by role inside the SQL query.** Done.
 3. Answers from Claude with citations and "I don't know".
 4. Eval harness: recall@5, MRR, answer correctness, leakage.
 5. Hybrid search (BM25) and reranking, compared in the eval.
