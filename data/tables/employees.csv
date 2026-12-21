@@ -1,0 +1,201 @@
+id,name,title,department,office,level,manager_id,start_date,app_role
+E1000,Ellen Park,Chief Executive Officer,Executive,austin,L7,,2019-02-04,manager
+E1001,Alex Rivera,Software Engineer,Engineering,austin,L3,E1003,2023-03-13,employee
+E1002,Hannah Clarke,Product Designer,Product,london,L3,E1006,2022-09-05,employee
+E1003,Marcus Bell,Engineering Manager,Engineering,austin,L5,E1007,2021-06-21,manager
+E1004,Priya Shah,Senior Data Scientist,Data,london,L4,E1006,2021-11-01,employee
+E1005,Daniel Okafor,HR Business Partner,People,london,L4,E1008,2020-04-14,hr
+E1006,Sofia Lindqvist,Head of Product and Data,Product,london,L6,E1000,2020-01-13,manager
+E1007,Ravi Menon,VP of Engineering,Engineering,austin,L7,E1000,2019-08-19,manager
+E1008,Joanna Ruiz,Head of People,People,austin,L6,E1000,2019-05-06,hr
+E1100,Dawn Booth,Engineering Manager,Engineering,london,L6,E1000,2021-10-06,manager
+E1101,Kate Charlton,Senior Firmware Engineer,Engineering,london,L4,E1100,2019-12-29,employee
+E1102,Allison Hill,Firmware Engineer,Engineering,austin,L2,E1003,2025-10-07,employee
+E1103,Noah Rhodes,Marketing Manager,Marketing,austin,L6,E1000,2021-06-27,manager
+E1104,Angie Henderson,Operations Manager,Operations,austin,L5,E1000,2020-10-21,manager
+E1105,Daniel Wagner,Senior QA Engineer,Engineering,austin,L5,E1003,2020-02-29,employee
+E1106,Cristian Santos,Product Manager,Product,austin,L6,E1000,2025-10-14,manager
+E1107,Anthony Price-Stephenson,Data Engineer,Data,london,L2,E1006,2019-11-25,employee
+E1108,Molly Williams,Sales Manager,Sales,london,L6,E1000,2025-06-28,manager
+E1109,Connie Lawrence,QA Engineer,Engineering,austin,L2,E1003,2019-11-29,employee
+E1110,Abigail Shaffer,Product Designer,Product,austin,L3,E1106,2020-11-03,employee
+E1111,Gina Moore,Senior Growth Marketer,Marketing,austin,L4,E1103,2019-10-26,employee
+E1112,Dr Lynn Noble,QA Engineer,Engineering,london,L3,E1100,2025-04-06,employee
+E1113,Gabrielle Davis,Senior Operations Specialist,Operations,austin,L4,E1104,2019-05-18,employee
+E1114,Ryan Munoz,Senior Firmware Engineer,Engineering,austin,L5,E1003,2022-07-18,employee
+E1115,Monica Herrera,Data Manager,Data,austin,L6,E1000,2020-08-14,manager
+E1116,Jamie Arnold,Growth Marketer,Marketing,austin,L3,E1103,2025-07-28,employee
+E1117,Lisa Hensley,Senior Product Manager,Product,austin,L5,E1106,2024-09-24,employee
+E1118,Michele Williams,Operations Specialist,Operations,austin,L2,E1104,2023-10-02,employee
+E1119,Dylan Miller,Senior UX Researcher,Product,austin,L5,E1106,2021-11-01,employee
+E1120,Mr Benjamin Patel,Marketing Manager,Marketing,london,L6,E1000,2022-10-31,manager
+E1121,Brian Ramirez,QA Engineer,Engineering,austin,L1,E1003,2024-08-18,employee
+E1122,Holly Wood,Facilities Coordinator,Operations,austin,L2,E1104,2024-09-16,employee
+E1123,Derek Zuniga,UX Researcher,Product,austin,L2,E1106,2019-01-09,employee
+E1124,Lisa Jackson,Senior QA Engineer,Engineering,austin,L5,E1003,2021-09-13,employee
+E1125,Amanda Lewis,People Operations Specialist,People,london,L1,E1005,2019-10-17,hr
+E1126,Carla Gray,Firmware Engineer,Engineering,austin,L3,E1003,2020-11-13,employee
+E1127,Philip Clements,Analytics Engineer,Data,london,L2,E1006,2021-04-09,employee
+E1128,Margaret Hawkins DDS,Senior People Operations Specialist,People,austin,L4,E1008,2024-10-26,hr
+E1129,Patty Perez,Firmware Engineer,Engineering,austin,L2,E1003,2025-03-24,employee
+E1130,Ethan Adams,Senior Software Engineer,Engineering,austin,L4,E1003,2021-08-01,employee
+E1131,Tommy Walter,Robotics Engineer,Engineering,austin,L2,E1003,2021-06-02,employee
+E1132,Howard Dixon,Finance Manager,Finance,london,L6,E1000,2021-09-28,manager
+E1133,Matthew Foster,Senior QA Engineer,Engineering,austin,L4,E1003,2023-10-07,employee
+E1134,Paige Collins,Senior Software Engineer,Engineering,london,L4,E1100,2019-09-12,employee
+E1135,Judy Baker,Operations Specialist,Operations,austin,L1,E1104,2021-02-24,employee
+E1136,Justin Baker,Data Scientist,Data,austin,L2,E1115,2019-11-11,employee
+E1137,Stephanie Ross,Senior Software Engineer,Engineering,austin,L5,E1003,2020-01-24,employee
+E1138,Zachary Hicks,Data Engineer,Data,austin,L2,E1115,2019-09-04,employee
+E1139,Anthony Rodriguez,People Operations Specialist,People,austin,L2,E1008,2022-03-20,hr
+E1140,Robert Birch,HR Generalist,People,london,L3,E1005,2024-06-22,hr
+E1141,Rebecca Henderson,Firmware Engineer,Engineering,austin,L1,E1003,2019-09-13,employee
+E1142,James Ferrell,Sales Manager,Sales,austin,L5,E1000,2019-08-27,manager
+E1143,Tricia Valencia,Site Reliability Engineer,Engineering,austin,L1,E1003,2023-07-18,employee
+E1144,Nathan Maldonado,Account Executive,Sales,austin,L1,E1142,2023-09-20,employee
+E1145,Jennifer Doyle,UX Researcher,Product,london,L2,E1006,2022-07-16,employee
+E1146,Debra Davidson,Robotics Engineer,Engineering,austin,L3,E1003,2022-07-25,employee
+E1147,Jeffrey Chavez,Senior Data Scientist,Data,austin,L5,E1115,2019-11-03,employee
+E1148,Amber Johnson,Senior Software Engineer,Engineering,london,L5,E1100,2021-10-03,employee
+E1149,Sherri Baker,Data Engineer,Data,austin,L3,E1115,2025-11-16,employee
+E1150,Mr Anthony Watts,Senior QA Engineer,Engineering,london,L4,E1100,2020-03-06,employee
+E1151,Cassandra Gaines,Finance Manager,Finance,austin,L5,E1000,2022-01-26,manager
+E1152,Elizabeth Fowler,Growth Marketer,Marketing,austin,L2,E1103,2021-12-23,employee
+E1153,Brittany Farmer,Senior Financial Analyst,Finance,austin,L4,E1151,2023-10-07,employee
+E1154,Paula Moreno,Product Designer,Product,austin,L2,E1106,2020-10-29,employee
+E1155,Brandon Sutton,Product Marketing Manager,Marketing,london,L3,E1120,2019-11-11,employee
+E1156,Fred Smith,Operations Specialist,Operations,austin,L3,E1104,2023-11-02,employee
+E1157,Sherry Decker,Senior Product Manager,Product,austin,L5,E1106,2023-01-11,employee
+E1158,Anthony Humphrey,Growth Marketer,Marketing,austin,L3,E1103,2023-07-29,employee
+E1159,Angelica Tucker,Financial Analyst,Finance,austin,L2,E1151,2021-01-01,employee
+E1160,Philip Cannon,Content Marketer,Marketing,austin,L2,E1103,2021-10-19,employee
+E1161,Miss Jasmine Adams,Senior Robotics Engineer,Engineering,london,L4,E1100,2021-07-06,employee
+E1162,John Pierce,Senior Product Manager,Product,austin,L4,E1106,2021-07-08,employee
+E1163,Shane Henderson,Data Scientist,Data,austin,L2,E1115,2022-02-23,employee
+E1164,Jake Clarke,Senior Analytics Engineer,Data,london,L5,E1006,2022-09-24,employee
+E1165,Joshua Blair,Senior QA Engineer,Engineering,austin,L5,E1003,2019-06-12,employee
+E1166,Eric Carney,Senior Product Designer,Product,austin,L4,E1106,2025-10-25,employee
+E1167,Jessica Holmes,Financial Analyst,Finance,austin,L2,E1151,2023-11-28,employee
+E1168,Katherine Parker,Senior Growth Marketer,Marketing,london,L5,E1120,2021-03-24,employee
+E1169,Danny Morgan,Senior HR Generalist,People,austin,L5,E1008,2022-07-15,hr
+E1170,Aaron Chan,Payroll Specialist,Finance,london,L3,E1132,2023-08-06,employee
+E1171,Hazel Butler,Product Designer,Product,london,L2,E1006,2023-04-08,employee
+E1172,Crystal Robinson,Sales Development Rep,Sales,austin,L2,E1142,2019-01-08,employee
+E1173,Mark Perez,Analytics Engineer,Data,austin,L3,E1115,2022-08-18,employee
+E1174,Shannon Jones,Growth Marketer,Marketing,austin,L3,E1103,2020-12-02,employee
+E1175,Michael Lewis,Sales Engineer,Sales,austin,L3,E1142,2020-01-24,employee
+E1176,Timothy Duncan,Product Marketing Manager,Marketing,austin,L2,E1103,2020-09-01,employee
+E1177,Richard Aguirre,Recruiter,People,austin,L3,E1008,2024-02-15,hr
+E1178,Mohamed Clark,Senior Robotics Engineer,Engineering,london,L4,E1100,2023-07-01,employee
+E1179,Jeremy Edwards,Senior Product Marketing Manager,Marketing,london,L5,E1120,2023-10-14,employee
+E1180,Jenna Morgan,Account Executive,Sales,london,L1,E1108,2020-05-18,employee
+E1181,Brent Jordan,Senior Growth Marketer,Marketing,austin,L5,E1103,2022-07-29,employee
+E1182,Luke Evans,Payroll Specialist,Finance,london,L3,E1132,2024-01-07,employee
+E1183,John Daniel,Senior Analytics Engineer,Data,austin,L4,E1115,2022-02-15,employee
+E1184,Samuel Wong,QA Engineer,Engineering,london,L3,E1100,2021-08-24,employee
+E1185,Victoria Garcia,Financial Analyst,Finance,austin,L1,E1151,2021-08-11,employee
+E1186,Gerald Hensley,Content Marketer,Marketing,austin,L1,E1103,2022-09-23,employee
+E1187,Connor West,Senior Robotics Engineer,Engineering,austin,L4,E1003,2025-07-26,employee
+E1188,Martin Allen-Brookes,Product Designer,Product,london,L1,E1006,2022-05-14,employee
+E1189,Max Field-Fox,Growth Marketer,Marketing,london,L3,E1120,2021-06-28,employee
+E1190,Donald Wright,Data Engineer,Data,austin,L1,E1115,2023-07-21,employee
+E1191,Jessica Callahan,People Operations Specialist,People,austin,L3,E1008,2025-08-27,hr
+E1192,Amber Kidd,Robotics Engineer,Engineering,austin,L3,E1003,2021-01-20,employee
+E1193,Tracy House,Product Designer,Product,austin,L3,E1106,2023-04-08,employee
+E1194,Carol Tucker,Software Engineer,Engineering,austin,L1,E1003,2025-01-24,employee
+E1195,James Brown,Senior Sales Development Rep,Sales,austin,L4,E1142,2019-06-20,employee
+E1196,William Baker,Operations Specialist,Operations,austin,L3,E1104,2020-06-07,employee
+E1197,Jordan Henderson,Sales Development Rep,Sales,austin,L2,E1142,2021-11-21,employee
+E1198,Susan Whitehouse,Senior Account Executive,Sales,london,L4,E1108,2020-11-07,employee
+E1199,Mr Philip Hunter,Robotics Engineer,Engineering,london,L2,E1100,2023-06-19,employee
+E1200,Whitney Peters,Senior Account Executive,Sales,austin,L4,E1142,2020-02-28,employee
+E1201,Dr Darren Edwards,Operations Manager,Operations,london,L5,E1000,2022-11-29,manager
+E1202,Callum Cross,Product Designer,Product,london,L3,E1006,2019-02-27,employee
+E1203,Brittney Phillips,Data Engineer,Data,austin,L3,E1115,2020-09-24,employee
+E1204,Julian Watts-Baxter,Senior Sales Development Rep,Sales,london,L4,E1108,2025-01-19,employee
+E1205,Lauren Daniels,Supply Chain Analyst,Operations,austin,L3,E1104,2021-10-08,employee
+E1206,Amy Silva,Supply Chain Analyst,Operations,austin,L2,E1104,2025-05-29,employee
+E1207,Sarah Moore,Product Designer,Product,austin,L3,E1106,2021-01-20,employee
+E1208,Angela Lopez,Facilities Coordinator,Operations,austin,L2,E1104,2022-02-11,employee
+E1209,Mrs Christine Green,HR Generalist,People,london,L1,E1005,2023-07-29,hr
+E1210,Megan Young,Content Marketer,Marketing,austin,L3,E1103,2024-01-16,employee
+E1211,Steve Sanchez,Product Manager,Product,austin,L3,E1106,2022-06-14,employee
+E1212,Lisa Barnes,Data Engineer,Data,austin,L3,E1115,2025-03-10,employee
+E1213,Hazel Gibbons,Data Scientist,Data,london,L2,E1006,2020-05-15,employee
+E1214,Kelly Donovan,Site Reliability Engineer,Engineering,austin,L3,E1003,2021-03-01,employee
+E1215,Mike Allen,Firmware Engineer,Engineering,austin,L3,E1003,2025-09-16,employee
+E1216,Michael Evans,Product Designer,Product,austin,L3,E1106,2019-03-05,employee
+E1217,Paul Jones,Senior Firmware Engineer,Engineering,austin,L5,E1003,2022-04-17,employee
+E1218,Zachary Ferrell,QA Engineer,Engineering,austin,L1,E1003,2024-04-12,employee
+E1219,Daniel Baker,Robotics Engineer,Engineering,austin,L1,E1003,2020-04-18,employee
+E1220,Shirley Suarez,Software Engineer,Engineering,austin,L3,E1003,2020-09-19,employee
+E1221,Christopher Bass,Firmware Engineer,Engineering,austin,L2,E1003,2023-09-07,employee
+E1222,Gerard Ahmed,Robotics Engineer,Engineering,london,L3,E1100,2023-12-25,employee
+E1223,Lisa Archer,UX Researcher,Product,austin,L3,E1106,2020-02-17,employee
+E1224,Billy Hanson,Senior Site Reliability Engineer,Engineering,london,L4,E1100,2021-09-15,employee
+E1225,Aimee Montoya,Firmware Engineer,Engineering,austin,L3,E1003,2024-04-14,employee
+E1226,Matthew Mcmillan,Product Designer,Product,austin,L2,E1106,2019-10-25,employee
+E1227,Brian Rodriguez,Facilities Coordinator,Operations,austin,L3,E1104,2021-03-27,employee
+E1228,Dr Joe Ward,QA Engineer,Engineering,london,L2,E1100,2020-08-11,employee
+E1229,Denise Jacobs,Facilities Coordinator,Operations,austin,L3,E1104,2022-04-03,employee
+E1230,Christina Walters,Senior Content Marketer,Marketing,austin,L4,E1103,2024-08-17,employee
+E1231,John Whitehead,Senior Sales Development Rep,Sales,austin,L5,E1142,2022-08-19,employee
+E1232,Anna Henderson,Senior Firmware Engineer,Engineering,austin,L5,E1003,2025-08-07,employee
+E1233,Sara Williamson,Operations Specialist,Operations,london,L3,E1201,2024-04-17,employee
+E1234,Aaron Wise,People Operations Specialist,People,austin,L3,E1008,2020-01-15,hr
+E1235,Deborah Figueroa,Senior Product Manager,Product,austin,L4,E1106,2022-09-18,employee
+E1236,Jessica Smith,Senior UX Researcher,Product,austin,L5,E1106,2019-06-06,employee
+E1237,Stephen Mckee,Robotics Engineer,Engineering,austin,L1,E1003,2024-10-14,employee
+E1238,Mr Jay Rahman,Analytics Engineer,Data,london,L1,E1006,2023-01-27,employee
+E1239,Sandra Aguilar,Growth Marketer,Marketing,austin,L2,E1103,2020-06-26,employee
+E1240,Hollie Barnes,Analytics Engineer,Data,london,L1,E1006,2025-11-04,employee
+E1241,Cameron Parker,Product Designer,Product,austin,L1,E1106,2020-01-23,employee
+E1242,Rebecca Valencia,Senior Recruiter,People,austin,L4,E1008,2024-08-09,hr
+E1243,Natalie Ward-O'Donnell,Senior Robotics Engineer,Engineering,london,L4,E1100,2021-10-01,employee
+E1244,Christine Wright,Senior UX Researcher,Product,austin,L5,E1106,2020-07-19,employee
+E1245,Richard Henson,Senior Product Designer,Product,austin,L4,E1106,2019-01-17,employee
+E1246,Marc Moore,Facilities Coordinator,Operations,austin,L3,E1104,2024-07-04,employee
+E1247,Sharon Cherry,Sales Development Rep,Sales,austin,L2,E1142,2025-02-09,employee
+E1248,Sierra Johnson,Senior Operations Specialist,Operations,austin,L5,E1104,2025-06-06,employee
+E1249,Evelyn Galvan,Senior Robotics Engineer,Engineering,austin,L4,E1003,2023-05-07,employee
+E1250,Sharon Cochran,Senior QA Engineer,Engineering,austin,L5,E1003,2020-02-22,employee
+E1251,Dr Jade Long,Financial Analyst,Finance,london,L1,E1132,2023-08-13,employee
+E1252,Richard Rodriguez,Facilities Coordinator,Operations,austin,L2,E1104,2023-06-23,employee
+E1253,Shannon Walker,Senior Supply Chain Analyst,Operations,austin,L4,E1104,2022-07-27,employee
+E1254,Julia Torres,Sales Development Rep,Sales,austin,L2,E1142,2022-03-29,employee
+E1255,Crystal Johnson,Analytics Engineer,Data,austin,L1,E1115,2020-02-22,employee
+E1256,Robert Green,Product Designer,Product,london,L1,E1006,2019-08-24,employee
+E1257,Garrett Lin,Data Engineer,Data,austin,L2,E1115,2025-05-13,employee
+E1258,Diana May,Robotics Engineer,Engineering,austin,L1,E1003,2025-12-19,employee
+E1259,Teresa Taylor,QA Engineer,Engineering,london,L3,E1100,2024-03-03,employee
+E1260,William Herrera,Accountant,Finance,austin,L3,E1151,2025-02-22,employee
+E1261,Ashley Waller,Senior People Operations Specialist,People,austin,L5,E1008,2023-10-10,hr
+E1262,Victor Baker,Robotics Engineer,Engineering,austin,L3,E1003,2020-03-18,employee
+E1263,Mr Gregory Ward,UX Researcher,Product,london,L2,E1006,2022-04-30,employee
+E1264,Jeffrey Chandler,Software Engineer,Engineering,austin,L3,E1003,2025-10-25,employee
+E1265,Larry Dixon,Content Marketer,Marketing,austin,L2,E1103,2021-06-22,employee
+E1266,Emily Patterson,Senior Site Reliability Engineer,Engineering,london,L4,E1100,2020-02-08,employee
+E1267,Kenneth Scott,Site Reliability Engineer,Engineering,austin,L3,E1003,2020-01-11,employee
+E1268,April Frost,Product Marketing Manager,Marketing,austin,L2,E1103,2025-01-24,employee
+E1269,Ms Catherine Bailey,Senior Accountant,Finance,london,L4,E1132,2024-06-02,employee
+E1270,Michelle Harmon,Operations Specialist,Operations,austin,L3,E1104,2020-08-05,employee
+E1271,Jamie Harvey-Johnson,Senior Growth Marketer,Marketing,london,L5,E1120,2023-02-13,employee
+E1272,Helen Jones,Robotics Engineer,Engineering,austin,L3,E1003,2023-02-24,employee
+E1273,Paige Field,QA Engineer,Engineering,london,L3,E1100,2020-03-25,employee
+E1274,Erin Edwards,Senior Sales Engineer,Sales,austin,L5,E1142,2025-11-09,employee
+E1275,Michelle Evans,Sales Development Rep,Sales,austin,L3,E1142,2022-05-28,employee
+E1276,Jason Powell,Senior QA Engineer,Engineering,austin,L5,E1003,2024-07-16,employee
+E1277,Cameron Fisher,Supply Chain Analyst,Operations,austin,L2,E1104,2023-03-06,employee
+E1278,Lucy Patel,HR Generalist,People,london,L3,E1005,2020-09-30,hr
+E1279,Megan Orr,Supply Chain Analyst,Operations,austin,L3,E1104,2019-05-21,employee
+E1280,Elizabeth Kelley,Senior Data Engineer,Data,austin,L5,E1115,2020-02-17,employee
+E1281,Miss Danielle Powell,Financial Analyst,Finance,london,L3,E1132,2023-06-25,employee
+E1282,Dustin Jordan,Senior Recruiter,People,austin,L4,E1008,2021-05-24,hr
+E1283,Mary Marshall,Firmware Engineer,Engineering,austin,L2,E1003,2021-04-26,employee
+E1284,Gerard Hayes,Site Reliability Engineer,Engineering,london,L2,E1100,2022-09-13,employee
+E1285,Caroline Smith,Senior Site Reliability Engineer,Engineering,london,L4,E1100,2020-06-22,employee
+E1286,Daniel Kennedy,Senior Site Reliability Engineer,Engineering,austin,L4,E1003,2019-03-08,employee
+E1287,Rebecca Jackson,Sales Engineer,Sales,austin,L1,E1142,2019-08-09,employee
+E1288,Jose Schultz,Senior Sales Engineer,Sales,austin,L4,E1142,2024-01-17,employee
+E1289,Wendy Jones,Firmware Engineer,Engineering,london,L3,E1100,2019-07-03,employee
+E1290,Josephine James-Jones,People Operations Specialist,People,london,L1,E1005,2023-07-10,hr
