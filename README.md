@@ -110,7 +110,7 @@ LIMIT 5
 ```
 
 So an employee asking "What does Priya Shah earn?" gets policy chunks about pay in general,
-never the HR salary-band document, however the question is phrased. A test asks all 47 eval
+never the HR salary-band document, however the question is phrased. A test asks all 95 eval
 questions as every role and checks that no result, down to the 50th, is above that role's
 access level.
 
