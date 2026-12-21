@@ -116,7 +116,8 @@ access level.
 
 `make ask` sends the top 5 readable chunks to Claude Haiku 5.5 as `search_result` blocks with
 citations turned on, plus who is asking (name, role, office) and today's date. Claude answers
-in a few sentences from those sources only, and its citations point back to our chunk ids:
+in a few sentences from those sources only, and its citations point back to our chunk ids
+(illustrative output; real answers and costs will be recorded by the eval in step 4):
 
 ```text
 As Hannah Clarke (employee, London): Can I work from Spain for a month?
