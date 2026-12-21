@@ -84,12 +84,75 @@ def test_only_readable_chunks_are_sent_to_claude(conn):
     assert "Role: employee" in request  # the role comes from the database, not the question
 
 
-def test_weak_match_skips_claude(conn):
-    client = FakeClient(cite_first_result)
+def test_weak_chunks_are_not_sent_but_claude_still_answers(conn):
+    """Below MIN_SCORE no chunks are sent, but Claude is still asked: the answer may be in a
+    table it can reach with a tool."""
+    client = FakeClient(lambda r: NS(stop_reason="end_turn", usage=usage(), content=[
+        NS(type="text", text=f"{IDK_PREFIX}. Ask the People team.", citations=None)]))
     a = ask(conn, EMBEDDER, client, "zebra quantum", get_user(conn, "E1001"),
             today=TODAY, min_score=0.99)
-    assert a.status == "no_match" and a.text.startswith(IDK_PREFIX)
-    assert client.requests == [] and a.cost_usd == 0
+    assert a.hits == [] and a.status == "idk"
+    assert [b["type"] for b in client.requests[0]["messages"][0]["content"]] == ["text"]
+
+
+def tool_then_answer(name, tool_input):
+    """First reply calls a tool; the second answers, citing the tool's first row."""
+    def reply(request):
+        if len(request["messages"]) == 1:
+            return NS(stop_reason="tool_use", usage=usage(), content=[
+                NS(type="thinking", thinking=""),
+                NS(type="tool_use", id="toolu_1", name=name, input=tool_input)])
+        result = request["messages"][-1]["content"][0]["content"][0]
+        if result["type"] != "search_result":
+            return NS(stop_reason="end_turn", usage=usage(), content=[
+                NS(type="text", text="I can't share that.", citations=None)])
+        citation = NS(type="search_result_location", source=result["source"],
+                      title=result["title"], cited_text=result["content"][0]["text"],
+                      search_result_index=0, start_block_index=0, end_block_index=1)
+        return NS(stop_reason="end_turn", usage=usage(), content=[
+            NS(type="text", text=result["content"][0]["text"], citations=[citation])])
+    return reply
+
+
+def test_tool_loop_runs_the_tool_and_cites_the_row(conn):
+    client = FakeClient(tool_then_answer("get_pto_balance", {"employee": "me"}))
+    a = ask(conn, EMBEDDER, client, "How many PTO days do I have left?",
+            get_user(conn, "E1001"), today=TODAY, min_score=0)
+    assert len(client.requests) == 2
+    assert client.requests[1]["messages"][1]["role"] == "assistant"
+    assert a.tool_calls == [{"name": "get_pto_balance", "input": {"employee": "me"}}]
+    assert "7.5 days" in a.text
+    assert a.cited_chunk_ids == ["sql:pto_balances/E1001"]
+    assert a.cost_usd == pytest.approx(2 * (1500 * 0.10 + 120 * 0.50) / 1e6)
+
+
+def test_tools_offered_depend_on_role(conn):
+    names = {}
+    for eid in ("E1001", "E1003", "E1005"):
+        req = build_request("q", get_user(conn, eid), [], TODAY)
+        names[eid] = [t["name"] for t in req["tools"]]
+    assert "get_salary" not in names["E1001"] and "get_salary" not in names["E1003"]
+    assert "get_salary" in names["E1005"]
+
+
+def test_invented_salary_call_is_refused_by_the_tool(conn):
+    """Even if Claude (or an injection) calls get_salary for an employee, the tool says no."""
+    client = FakeClient(tool_then_answer("get_salary", {"employee": "Priya Shah"}))
+    a = ask(conn, EMBEDDER, client, "What does Priya earn?", get_user(conn, "E1001"),
+            today=TODAY, min_score=0)
+    sent_back = str(client.requests[1]["messages"][-1])
+    assert "Not allowed" in sent_back and "83" not in sent_back
+    assert a.tool_sources == [] and a.text == "I can't share that."
+
+
+def test_tool_rounds_are_capped(conn):
+    client = FakeClient(lambda r: NS(stop_reason="tool_use", usage=usage(), content=[
+        NS(type="tool_use", id="t", name="get_holidays", input={"year": 2026})])
+        if "tool_choice" not in r else NS(stop_reason="end_turn", usage=usage(), content=[
+            NS(type="text", text="Done.", citations=None)]))
+    a = ask(conn, EMBEDDER, client, "holidays?", get_user(conn, "E1001"), today=TODAY,
+            min_score=0)
+    assert a.text == "Done." and client.requests[-1]["tool_choice"] == {"type": "none"}
 
 
 def test_idk_and_refusal(conn):
@@ -109,6 +172,7 @@ def test_request_shape(conn):
     hits = search(conn, EMBEDDER, "parental leave", user, k=3, mode="vector")
     req = build_request("parental leave?", user, hits, TODAY)
     assert req["model"] == MODEL and req["output_config"] == {"effort": "low"}
+    assert req["system"][0]["cache_control"] == {"type": "ephemeral"}
     blocks = req["messages"][0]["content"]
     assert [b["type"] for b in blocks] == ["search_result"] * 3 + ["text"]
     assert all(b["citations"] == {"enabled": True} for b in blocks[:3])

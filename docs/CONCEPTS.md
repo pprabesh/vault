@@ -124,9 +124,9 @@ answerable. These come from the database, not from the user's typing.
 **Effort.** Haiku 5.5 thinks before answering by default; `effort: "low"` keeps that short,
 which suits a short answer from a few passages. Thinking tokens are billed as output tokens.
 
-**Prompt caching (not yet).** Caching needs a prefix of at least a few thousand tokens. Our
-system prompt is about 400 tokens, so caching would do nothing yet; it becomes worthwhile in
-step 6, when tool definitions join the fixed part of the request.
+**Prompt caching (not yet).** Our system prompt alone is about 400 tokens, too little to be
+worth it. It becomes worthwhile in step 6, when tool definitions join the fixed part of the
+request.
 
 **Fake client in tests.** The tests replace the Anthropic client with a small fake that
 records requests and returns canned replies. That checks what we *send* (only readable
@@ -206,6 +206,42 @@ results, whatever mode ranked them.
 **Measuring the change end to end.** Better retrieval only matters if answers improve, so
 `make eval MODE=...` runs the full answer eval in any mode and saves it under its own name
 (`haiku-rerank_dev.json`), so runs can be compared in `summary_dev.md`.
+
+## Step 6: database tools
+
+**Tool use.** Claude can't query a database itself. We describe a few functions (name,
+purpose, JSON schema for the input); when Claude needs one, it stops with
+`stop_reason: "tool_use"` and the arguments it wants. Our code runs the function and sends the
+result back, and Claude continues. That loop repeats until Claude answers, capped at four
+lookups per question so a confused model can't loop forever.
+
+**Narrow tools, not SQL.** Claude never writes SQL. Each tool runs one fixed, parameterised
+query. That rules out SQL injection and makes access easy to reason about: four functions to
+check, not every query a model could invent.
+
+**Authorisation in the tool, not the prompt.** Two layers. First, the tool list depends on the
+role: an employee's Claude doesn't know `get_salary` exists. Second, every tool re-checks the
+asker's role and reporting line from the database. The prompt also asks Claude to decline,
+but nothing depends on Claude obeying it. A prompt injection can make a model *try* anything;
+it can't make the function return rows it refuses to return.
+
+**Reporting lines.** "Managers see their reports" is a recursive question: Alex reports to
+Marcus, who reports to Ravi, so Ravi can see Alex's balance too. One recursive SQL query
+(`WITH RECURSIVE`) walks up the manager chain.
+
+**Citing table rows.** Tool results can contain `search_result` blocks, just like the
+retrieved chunks. Sending each row as its own text block lets Claude cite "Alex Rivera has
+7.5 days of PTO left" with a source id like `sql:pto_balances/E1001`, so table answers are as
+traceable as policy answers.
+
+**Prompt caching.** The API reads the tool list, then the system prompt, then the messages.
+The first two are identical for every question from the same role, so one cache marker at
+the end of the system prompt caches both. A cached read costs a tenth of a normal input
+token. The minimum on Haiku 5.5 is 512 tokens, and our fixed part is well above it now.
+
+**Scoring tool use.** For table questions the eval checks that Claude called the right tool,
+cited the row, and got the number right. A table lookup above the asker's access level
+counts as a leak, exactly like a chunk would.
 
 ## Reading eval failures
 
