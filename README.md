@@ -71,10 +71,11 @@ for tuning.
 
 ## Run it
 
-You need [uv](https://docs.astral.sh/uv/), Docker, and an Anthropic API key for `make ask`.
+You need [uv](https://docs.astral.sh/uv/), Docker, and Claude credentials for `make ask`: sign in
+once with `ant auth login` (the SDK picks it up automatically), or set `ANTHROPIC_API_KEY`.
 
 ```bash
-cp .env.example .env   # then put your key after ANTHROPIC_API_KEY=
+cp .env.example .env
 make setup      # install dependencies
 make data       # regenerate data/tables/*.csv (already committed)
 make db-up      # start Postgres 16 with pgvector in Docker, on port 5433
