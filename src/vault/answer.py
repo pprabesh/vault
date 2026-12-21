@@ -32,7 +32,7 @@ from datetime import date
 import anthropic
 import psycopg
 
-from vault.config import DATABASE_URL
+from vault.config import APP_DATABASE_URL
 from vault.embed import Embedder, get_embedder
 from vault.search import DEFAULT_MODE, Hit, check_index, search
 from vault.tools import ToolSource, run_tool, tools_for
@@ -271,7 +271,7 @@ def main() -> None:
 
     embedder = get_embedder()
     client = anthropic.Anthropic()
-    with psycopg.connect(DATABASE_URL) as conn:
+    with psycopg.connect(APP_DATABASE_URL) as conn:
         check_index(conn, embedder)
         user = get_user(conn, args.user)
         answer = ask(conn, embedder, client, args.question, user, model=MODELS[args.model],

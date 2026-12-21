@@ -8,6 +8,7 @@ import csv
 import psycopg
 
 from vault.config import DATABASE_URL, SCHEMA_SQL, TABLES_DIR
+from vault.db import apply_rls
 
 # Load order matters because of foreign keys.
 TABLES = ["employees", "salaries", "pto_balances", "holidays", "salary_bands"]
@@ -28,6 +29,8 @@ def load(url: str = DATABASE_URL) -> dict[str, int]:
                         copy.write_row([None if v == "" and c == "manager_id" else v
                                         for c, v in zip(columns, row, strict=True)])
             counts[table] = conn.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
+        conn.commit()  # run the deferred foreign-key checks before altering the tables
+        apply_rls(conn)
     return counts
 
 

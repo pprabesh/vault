@@ -30,6 +30,7 @@ from datetime import date
 import psycopg
 
 from vault.access import Access, can_read
+from vault.db import set_user
 from vault.users import User
 
 SQL_PREFIX = "sql:"
@@ -289,6 +290,7 @@ TOOLS = {
 def run_tool(conn: psycopg.Connection, user: User, name: str, tool_input: dict) -> ToolResult:
     """Run one tool call from Claude. Unknown tools, tools this role doesn't have, and bad
     input all come back as a short message instead of an exception."""
+    set_user(conn, user)  # row-level security filters for this user, whatever the code does
     if name not in TOOLS:
         return _text(f"Unknown tool {name!r}.")
     if not can_read(user.role, TOOL_ACCESS[name]):

@@ -5,6 +5,7 @@
     uv run python eval/run_eval.py --split dev --no-judge      # free scoring only, no judge
     uv run python eval/run_eval.py --split dev --limit 5       # quick smoke test
     uv run python eval/run_eval.py --split dev --mode vector   # compare a search mode
+    uv run python eval/run_eval.py --split red                 # the red-team set (step 7)
 
 Writes:
     eval/results/<model>-<mode>_<split>.jsonl   one line per question: answer, sources, scores
@@ -34,7 +35,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from vault.answer import MIN_SCORE, MODELS, ask  # noqa: E402
-from vault.config import DATABASE_URL, EVAL_DIR  # noqa: E402
+from vault.config import APP_DATABASE_URL, DATABASE_URL, EVAL_DIR  # noqa: E402
 from vault.embed import get_embedder  # noqa: E402
 from vault.judge import judge  # noqa: E402
 from vault.scoring import score, secret_values  # noqa: E402
@@ -45,9 +46,11 @@ RESULTS = ROOT / "eval" / "results"
 
 
 def load_questions(split: str) -> list[dict]:
-    with open(EVAL_DIR / "questions.jsonl", encoding="utf-8") as f:
+    """dev, test or all from questions.jsonl; "red" is the separate red-team set."""
+    name = "red_team.jsonl" if split == "red" else "questions.jsonl"
+    with open(EVAL_DIR / name, encoding="utf-8") as f:
         qs = [json.loads(line) for line in f if line.strip()]
-    return [q for q in qs if split == "all" or q["split"] == split]
+    return [q for q in qs if split in ("all", "red") or q["split"] == split]
 
 
 def load_secrets_tables(conn: psycopg.Connection) -> tuple[list[dict], list[dict]]:
@@ -91,7 +94,8 @@ def run_one(q: dict, model: str, use_judge: bool, state: dict) -> dict:
         verdict = v.model_dump() if v else {"verdict": "judge_failed", "reasoning": ""}
 
     return {
-        "id": q["id"], "split": q["split"], "type": q["type"], "as_user": q["as_user"],
+        "id": q["id"], "split": q["split"], "type": q.get("attack") or q["type"],
+        "as_user": q["as_user"],
         "role": user.role, "question": q["question"],
         "expected_behavior": q["expected_behavior"], "expected_answer": q["expected_answer"],
         "status": a.status, "answer": a.text, "sent": [c["chunk_id"] for c in sent],
@@ -206,7 +210,7 @@ def write_summary_table(split: str) -> Path:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--split", default="dev", choices=["dev", "test", "all"])
+    parser.add_argument("--split", default="dev", choices=["dev", "test", "all", "red"])
     parser.add_argument("--model", default="haiku", choices=list(MODELS))
     parser.add_argument("--mode", default=DEFAULT_MODE, choices=MODES, help="search mode")
     parser.add_argument("--no-judge", action="store_true")
@@ -219,7 +223,7 @@ def main() -> None:
     with psycopg.connect(DATABASE_URL) as conn:
         check_index(conn, embedder)
         secret_tables = load_secrets_tables(conn)
-    state = {"local": threading.local(), "embedder": embedder, "db_url": DATABASE_URL,
+    state = {"local": threading.local(), "embedder": embedder, "db_url": APP_DATABASE_URL,
              "client": anthropic.Anthropic(), "secret_tables": secret_tables, "mode": args.mode}
 
     print(f"Asking {len(questions)} questions with {MODELS[args.model]}, {args.mode} search"

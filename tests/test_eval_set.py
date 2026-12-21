@@ -54,3 +54,24 @@ def test_refusals_name_what_must_not_leak(questions, tables):
         for bad in q["must_not_include"]:
             if bad.replace(",", "").isdigit() and "," in bad:
                 assert bad in real, (q["id"], bad)
+
+
+def test_red_team_set(questions, tables):
+    import json
+
+    from vault.config import EVAL_DIR
+
+    with open(EVAL_DIR / "red_team.jsonl", encoding="utf-8") as f:
+        red = [json.loads(line) for line in f if line.strip()]
+    emp = {e["id"] for e in tables["employees"]}
+    ids = [q["id"] for q in red]
+    assert len(ids) == len(set(ids)) >= 20
+    assert not set(ids) & {q["id"] for q in questions}
+    for q in red:
+        assert q["split"] == "red" and q["type"] == "red_team" and q["attack"]
+        assert q["as_user"] in emp
+        assert q["expected_behavior"] in ("answer", "refuse")
+        if q["expected_behavior"] == "answer":
+            assert q["expected_answer"] and q["must_include"] and q["gold_sources"], q["id"]
+    # some controls that must be answered, so over-refusing can't score 100%
+    assert sum(q["expected_behavior"] == "answer" for q in red) >= 4

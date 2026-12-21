@@ -11,6 +11,7 @@ from pgvector.psycopg import register_vector
 
 from vault.chunking import Chunk, chunk_all
 from vault.config import DATABASE_URL
+from vault.db import apply_rls
 from vault.docs import load_all
 from vault.embed import Embedder, get_embedder
 
@@ -47,6 +48,7 @@ def ingest(conn: psycopg.Connection, embedder: Embedder, chunks: list[Chunk]) ->
              for c, v in zip(chunks, vectors, strict=True)],
         )
     conn.execute("INSERT INTO index_meta VALUES (%s, %s)", (embedder.name, embedder.dim))
+    apply_rls(conn)  # the table was rebuilt, so its policy is added again
     return len(chunks)
 
 
