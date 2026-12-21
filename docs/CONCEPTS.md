@@ -54,3 +54,46 @@ questions, so a good score isn't the result of tuning on the exam.
 **pgvector.** An extension that lets Postgres store embeddings (lists of numbers that capture
 meaning) and search them by similarity. Keeping vectors in the same database as the HR tables
 means one place to enforce access rules.
+
+## Step 2: ingest and search filtered by role
+
+**Chunk.** A piece of a document small enough to search precisely and to hand to Claude.
+Ours are whole `##` sections, because a section is usually about one thing. A section longer
+than 300 words would be split between paragraphs; none are yet.
+
+**Overlap.** When a long section is split, the last paragraph of one piece is repeated at the
+start of the next, so an idea that straddles the cut is still found in one piece.
+
+**Contextual header.** Each chunk is embedded as "Document title > Section heading" followed
+by its text. A paragraph about "26 weeks at full pay" doesn't say which office it is about;
+its title, "Parental Leave Policy > London", does.
+
+**Embedding model.** `BAAI/bge-small-en-v1.5`: a small open model (33 million parameters,
+384 numbers per text) that is good at search for its size. We run it locally through
+**fastembed**, which uses ONNX Runtime, a fast engine for running models on a normal CPU.
+
+**Query instruction.** bge models were trained to expect questions to start with a short
+instruction ("Represent this sentence for searching relevant passages:"). fastembed's
+`query_embed` adds it; documents are embedded without it.
+
+**Cosine similarity / distance.** How close two vectors point in the same direction: 1 means
+the same meaning, 0 means unrelated. pgvector's `<=>` operator is cosine *distance* (1 minus
+similarity), so we sort by it ascending.
+
+**Filter in the query (pre-filtering).** The role check is part of the SQL `WHERE` clause, so
+forbidden chunks are never selected. Filtering after search would also be leaky in a quieter
+way: if the top 5 were all HR chunks, the employee would get nothing useful back.
+
+**Index metadata.** The `index_meta` table records which model built the vectors. Vectors
+from two different models can't be compared, so search refuses to run if they don't match.
+
+**Recall@k.** The share of questions where a correct section appears in the top k results.
+Recall@5 matters most here, because about 5 chunks will be passed to Claude.
+
+**MRR (mean reciprocal rank).** For each question, 1 divided by the position of the first
+correct result (1st = 1, 2nd = 0.5, 3rd = 0.33), averaged. It rewards putting the right
+answer first, not just somewhere in the list.
+
+**A test-only embedder.** `HashEmbedder` turns words into vector positions with a hash. It
+understands nothing, but it is instant and needs no download, so the access-control tests can
+run anywhere. Eval numbers always use the real model.

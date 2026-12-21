@@ -27,6 +27,11 @@ def can_read(role: Role, access: Access) -> bool:
     return _ROLE_RANK[role] >= _ACCESS_RANK[access]
 
 
+def readable_levels(role: Role) -> list[Access]:
+    """The access levels this role may read, for use in a SQL filter."""
+    return [a for a in ACCESS_LEVELS if can_read(role, a)]
+
+
 def office_matches(user_office: str, doc_office: Office) -> bool:
     """True when a document applies to the user's office.
 
